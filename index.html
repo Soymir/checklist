@@ -1063,6 +1063,141 @@
             }
         }
 
+        // ================= TINDAKAN KATEGORI UMUM =================
+
+        function openAddGeneralModal() {
+            document.getElementById('general-modal-title').textContent = 'Tambah Kategori Baru';
+            document.getElementById('edit-general-id').value = '';
+            document.getElementById('general-name').value = '';
+            document.getElementById('general-budget').value = '';
+
+            const modal = document.getElementById('general-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('general-name').focus(), 100);
+        }
+
+        function openEditGeneralModal(catId) {
+            const cat = generalData.find(c => c.id === catId);
+            if (!cat) return;
+
+            document.getElementById('general-modal-title').textContent = 'Edit Kategori';
+            document.getElementById('edit-general-id').value = catId;
+            document.getElementById('general-name').value = cat.name;
+            document.getElementById('general-budget').value = cat.budget !== null && cat.budget !== undefined ? cat.budget : '';
+
+            const modal = document.getElementById('general-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGeneralModal() {
+            const modal = document.getElementById('general-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleGeneralSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-general-id').value;
+            const name = document.getElementById('general-name').value.trim();
+            const budgetRaw = document.getElementById('general-budget').value;
+            const budget = budgetRaw === '' ? null : (parseFloat(budgetRaw) || 0);
+
+            if (editId) {
+                const cat = generalData.find(c => c.id === editId);
+                if (cat) {
+                    cat.name = name;
+                    cat.budget = budget;
+                    showToast('Kategori berjaya dikemas kini');
+                }
+            } else {
+                generalData.push({
+                    id: generateId('g'),
+                    name: name,
+                    budget: budget,
+                    items: []
+                });
+                showToast(`${name} ditambah`);
+            }
+
+            saveData();
+            renderApp();
+            closeGeneralModal();
+        }
+
+        function confirmDeleteGeneral(catId) {
+            const cat = generalData.find(c => c.id === catId);
+            if (!cat) return;
+            openConfirmModal(
+                `Padam ${cat.name}?`,
+                'Semua item dalam kategori ini juga akan dipadam.',
+                () => {
+                    generalData = generalData.filter(c => c.id !== catId);
+                    saveData();
+                    renderApp();
+                    showToast(`${cat.name} dipadam`);
+                }
+            );
+        }
+
+        // ================= PENGESAHAN & EKSPORT =================
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title || 'Sahkan Tindakan';
+            document.getElementById('confirm-message').textContent = message || 'Adakah anda pasti?';
+            pendingConfirmAction = onConfirm;
+
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        function confirmResetData() {
+            openConfirmModal(
+                'Kosongkan Semua Data?',
+                'Semua rekod bulanan dan kategori lain-lain akan dipadam sepenuhnya daripada peranti ini.',
+                () => {
+                    monthsData = [];
+                    generalData = [];
+                    saveData();
+                    renderApp();
+                    showToast('Semua data telah dikosongkan');
+                }
+            );
+        }
+
+        function exportData() {
+            try {
+                const payload = {
+                    version: 2,
+                    exportedAt: new Date().toISOString(),
+                    monthsData: monthsData,
+                    generalData: generalData
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `checklist-bajet-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Data berjaya dieksport!');
+            } catch (err) {
+                console.error('Gagal eksport:', err);
+                showToast('Gagal mengeksport data', true);
+            }
+        }
+
         function triggerImport() {
             document.getElementById('import-file-input').click();
         }
