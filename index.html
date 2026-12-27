@@ -182,64 +182,17 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Bulan *</label>
-                        <select id="month-select" required class="w-full bg-oled border border-borderDark rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500 transition">
-                            <option value="Januari">Januari</option>
-                            <option value="Februari">Februari</option>
-                            <option value="Mac">Mac</option>
-                            <option value="April">April</option>
-                            <option value="Mei">Mei</option>
-                            <option value="Jun">Jun</option>
-                            <option value="Julai">Julai</option>
-                            <option value="Ogos">Ogos</option>
-                            <option value="September">September</option>
-                            <option value="Oktober">Oktober</option>
-                            <option value="November">November</option>
-                            <option value="Disember">Disember</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Tahun *</label>
-                        <select id="year-select" required class="w-full bg-oled border border-borderDark rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500 transition"></select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Bajet Bulan Ini (RM) *</label>
-                    <input type="number" id="month-budget" required step="0.01" min="0" placeholder="Contoh: 400" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
-                </div>
-
-                <div class="flex items-center justify-end gap-2.5 pt-2">
-                    <button type="button" onclick="closeMonthModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition">Batal</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal: Tambah / Edit Item -->
-    <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="bg-surface border border-borderDark rounded-2xl w-full max-w-md p-5 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <h3 id="item-modal-title" class="text-lg font-semibold text-white">Tambah Item Baru</h3>
-                <button type="button" onclick="closeItemModal()" class="text-zinc-500 hover:text-white p-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
-            </div>
-
-            <form id="item-form" onsubmit="handleItemSubmit(event)" class="space-y-4">
-                <input type="hidden" id="item-type" value="bulanan">
-                <input type="hidden" id="item-month-id">
-                <input type="hidden" id="item-id">
-
-                <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nama Item *</label>
-                    <input type="text" id="item-name" required placeholder="Contoh: Spaylater, Hutang, Bil Elektrik" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Jenis Item *</label>
+                    <select id="item-flow" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500 transition">
+                        <option value="expense">Perbelanjaan / Saya Bayar (−)</option>
+                        <option value="income">Orang Berhutang / Duit Masuk (+)</option>
+                    </select>
+                    <p class="text-[10px] text-zinc-500 mt-1">Jika pilih Duit Masuk (+), baki bajet akan bertambah apabila anda tick.</p>
                 </div>
 
                 <div>
                     <label class="block text-xs font-medium text-zinc-400 mb-1.5">Jumlah (RM) *</label>
-                    <input type="number" id="item-amount" required step="0.01" min="0" placeholder="Contoh: 21.98" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                    <input type="number" id="item-amount" required step="0.01" min="0" placeholder="Contoh: 200.00" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
                 </div>
 
                 <div>
@@ -441,34 +394,41 @@
                 let monthTotal = 0;
                 let monthPaid = 0;
                 let monthUnpaid = 0;
+                let monthIncomeReceived = 0;
                 const items = Array.isArray(month.items) ? month.items : [];
 
                 items.forEach(item => {
                     const amt = Number(item.amount) || 0;
-                    monthTotal += amt;
-                    if (item.checked) {
-                        monthPaid += amt;
+                    if (item.flow === 'income') {
+                        if (item.checked) monthIncomeReceived += amt;
                     } else {
-                        monthUnpaid += amt;
+                        monthTotal += amt;
+                        if (item.checked) monthPaid += amt;
+                        else monthUnpaid += amt;
                     }
                 });
 
                 const monthBudget = Number(month.budget) || 0;
-                const monthBalance = monthBudget - monthTotal;
+                const monthBalance = monthBudget - monthTotal + monthIncomeReceived;
                 const isOverBudget = monthBalance < 0;
-                const progressPct = monthBudget > 0 ? Math.min(100, (monthTotal / monthBudget) * 100) : 0;
+                const effectiveBudget = monthBudget + monthIncomeReceived;
+                const progressPct = effectiveBudget > 0 ? Math.min(100, (monthTotal / effectiveBudget) * 100) : 0;
 
                 let itemsHTML = '';
                 if (items.length === 0) {
                     itemsHTML = `<p class="text-xs text-zinc-600 italic py-2 pl-1">Tiada item lagi untuk bulan ini.</p>`;
                 } else {
-                    itemsHTML = items.map(item => `
+                    itemsHTML = items.map(item => {
+                        const amt = Number(item.amount) || 0;
+                        const isIncome = item.flow === 'income';
+                        return `
                         <div class="group flex items-start justify-between gap-3 py-2.5 px-2 -mx-2 rounded-xl hover:bg-surfaceHover/60 transition">
                             <label class="flex items-start gap-3 cursor-pointer flex-1 select-none min-w-0">
                                 <input type="checkbox" class="custom-checkbox mt-0.5" ${item.checked ? 'checked' : ''} onchange="toggleItemCheck('${month.id}', '${item.id}')">
                                 <div class="flex-1 min-w-0">
                                     <p class="text-[15px] leading-snug break-words transition ${item.checked ? 'line-through text-zinc-500' : 'text-zinc-100'}">
-                                        ${escapeHTML(item.name)} - <span class="font-semibold ${item.checked ? 'text-zinc-500' : 'text-white'}">${(Number(item.amount) || 0).toFixed(2)}</span>
+                                        ${escapeHTML(item.name)} - <span class="font-semibold ${item.checked ? 'text-zinc-500' : (isIncome ? 'text-emerald-400' : 'text-white')}">${isIncome ? '+' : ''}${amt.toFixed(2)}</span>
+                                        ${isIncome ? `<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium border border-emerald-500/20">Duit Masuk</span>` : ''}
                                         ${item.note ? `<span class="text-xs ml-1 ${item.checked ? 'text-zinc-600' : 'text-zinc-400'}">${escapeHTML(item.note)}</span>` : ''}
                                     </p>
                                 </div>
@@ -481,8 +441,8 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                                 </button>
                             </div>
-                        </div>
-                    `).join('');
+                        </div>`;
+                    }).join('');
                 }
 
                 const monthCard = document.createElement('article');
@@ -564,35 +524,42 @@
                 let catTotal = 0;
                 let catPaid = 0;
                 let catUnpaid = 0;
+                let catIncomeReceived = 0;
                 const items = Array.isArray(cat.items) ? cat.items : [];
 
                 items.forEach(item => {
                     const amt = Number(item.amount) || 0;
-                    catTotal += amt;
-                    if (item.checked) {
-                        catPaid += amt;
+                    if (item.flow === 'income') {
+                        if (item.checked) catIncomeReceived += amt;
                     } else {
-                        catUnpaid += amt;
+                        catTotal += amt;
+                        if (item.checked) catPaid += amt;
+                        else catUnpaid += amt;
                     }
                 });
 
                 const hasBudget = cat.budget !== null && cat.budget !== undefined && cat.budget !== '' && Number(cat.budget) > 0;
                 const catBudget = hasBudget ? Number(cat.budget) : 0;
-                const catBalance = hasBudget ? catBudget - catTotal : 0;
+                const catBalance = hasBudget ? (catBudget - catTotal + catIncomeReceived) : 0;
                 const isOverBudget = hasBudget && catBalance < 0;
-                const progressPct = hasBudget ? Math.min(100, (catTotal / catBudget) * 100) : (catTotal > 0 ? Math.min(100, (catPaid / catTotal) * 100) : 0);
+                const effectiveBudget = catBudget + catIncomeReceived;
+                const progressPct = hasBudget && effectiveBudget > 0 ? Math.min(100, (catTotal / effectiveBudget) * 100) : (catTotal > 0 ? Math.min(100, (catPaid / catTotal) * 100) : 0);
 
                 let itemsHTML = '';
                 if (items.length === 0) {
                     itemsHTML = `<p class="text-xs text-zinc-600 italic py-2 pl-1">Tiada item lagi untuk kategori ini.</p>`;
                 } else {
-                    itemsHTML = items.map(item => `
+                    itemsHTML = items.map(item => {
+                        const amt = Number(item.amount) || 0;
+                        const isIncome = item.flow === 'income';
+                        return `
                         <div class="group flex items-start justify-between gap-3 py-2.5 px-2 -mx-2 rounded-xl hover:bg-surfaceHover/60 transition">
                             <label class="flex items-start gap-3 cursor-pointer flex-1 select-none min-w-0">
                                 <input type="checkbox" class="custom-checkbox mt-0.5" ${item.checked ? 'checked' : ''} onchange="toggleGeneralItemCheck('${cat.id}', '${item.id}')">
                                 <div class="flex-1 min-w-0">
                                     <p class="text-[15px] leading-snug break-words transition ${item.checked ? 'line-through text-zinc-500' : 'text-zinc-100'}">
-                                        ${escapeHTML(item.name)} - <span class="font-semibold ${item.checked ? 'text-zinc-500' : 'text-white'}">${(Number(item.amount) || 0).toFixed(2)}</span>
+                                        ${escapeHTML(item.name)} - <span class="font-semibold ${item.checked ? 'text-zinc-500' : (isIncome ? 'text-emerald-400' : 'text-white')}">${isIncome ? '+' : ''}${amt.toFixed(2)}</span>
+                                        ${isIncome ? `<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium border border-emerald-500/20">Duit Masuk</span>` : ''}
                                         ${item.note ? `<span class="text-xs ml-1 ${item.checked ? 'text-zinc-600' : 'text-zinc-400'}">${escapeHTML(item.note)}</span>` : ''}
                                     </p>
                                 </div>
@@ -605,8 +572,8 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                                 </button>
                             </div>
-                        </div>
-                    `).join('');
+                        </div>`;
+                    }).join('');
                 }
 
                 const card = document.createElement('article');
@@ -669,22 +636,24 @@
             let totalItems = 0;
             let totalPaid = 0;
             let totalUnpaid = 0;
+            let totalIncomeReceived = 0;
             let totalBudget = 0;
 
             activeList.forEach(group => {
                 totalBudget += Number(group.budget) || 0;
                 (group.items || []).forEach(item => {
                     const amt = Number(item.amount) || 0;
-                    totalItems += amt;
-                    if (item.checked) {
-                        totalPaid += amt;
+                    if (item.flow === 'income') {
+                        if (item.checked) totalIncomeReceived += amt;
                     } else {
-                        totalUnpaid += amt;
+                        totalItems += amt;
+                        if (item.checked) totalPaid += amt;
+                        else totalUnpaid += amt;
                     }
                 });
             });
 
-            const balance = totalBudget - totalItems;
+            const balance = totalBudget - totalItems + totalIncomeReceived;
             document.getElementById('grand-total-items').textContent = formatRM(totalItems);
             document.getElementById('grand-total-paid').textContent = formatRM(totalPaid);
             document.getElementById('grand-total-unpaid').textContent = formatRM(totalUnpaid);
@@ -816,6 +785,7 @@
             document.getElementById('item-month-id').value = parentId;
             document.getElementById('item-id').value = '';
             document.getElementById('item-name').value = '';
+            document.getElementById('item-flow').value = 'expense';
             document.getElementById('item-amount').value = '';
             document.getElementById('item-note').value = '';
 
@@ -837,6 +807,7 @@
             document.getElementById('item-month-id').value = parentId;
             document.getElementById('item-id').value = itemId;
             document.getElementById('item-name').value = item.name;
+            document.getElementById('item-flow').value = item.flow === 'income' ? 'income' : 'expense';
             document.getElementById('item-amount').value = item.amount;
             document.getElementById('item-note').value = item.note || '';
 
@@ -857,6 +828,7 @@
             const parentId = document.getElementById('item-month-id').value;
             const itemId = document.getElementById('item-id').value;
             const name = document.getElementById('item-name').value.trim();
+            const flow = document.getElementById('item-flow').value || 'expense';
             const amount = parseFloat(document.getElementById('item-amount').value) || 0;
             const note = document.getElementById('item-note').value.trim();
 
@@ -869,6 +841,7 @@
                 const item = parent.items.find(i => i.id === itemId);
                 if (item) {
                     item.name = name;
+                    item.flow = flow;
                     item.amount = amount;
                     item.note = note;
                     showToast('Item berjaya dikemas kini');
@@ -877,6 +850,7 @@
                 parent.items.push({
                     id: generateId('i'),
                     name: name,
+                    flow: flow,
                     amount: amount,
                     note: note,
                     checked: false
