@@ -102,27 +102,27 @@
                 <span id="header-add-btn-text">Tambah Bulan</span>
             </button>
         </div>
-    </header>
-
-    <!-- Kandungan Utama -->
-    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
-
-        <!-- Penukar Tab: Bulanan / Lain-lain -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-surface border border-borderDark rounded-2xl">
-            <button id="tab-bulanan" onclick="switchTab('bulanan')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-zinc-800 text-white shadow-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span>Bulanan</span>
+        <!-- Penukar Tab: Bulanan / Lain-lain / Rutin Harian -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-surface border border-borderDark rounded-2xl">
+            <button id="tab-bulanan" onclick="switchTab('bulanan')" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span class="truncate">Bulanan</span>
                 <span id="badge-bulanan" class="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-700 text-zinc-200">0</span>
             </button>
-            <button id="tab-umum" onclick="switchTab('umum')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400 hover:text-zinc-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 14l2 2 4-4"/></svg>
-                <span>Lain-lain / Umum</span>
+            <button id="tab-harian" onclick="switchTab('harian')" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="truncate">Harian</span>
+                <span id="badge-harian" class="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
+            </button>
+            <button id="tab-umum" onclick="switchTab('umum')" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 14l2 2 4-4"/></svg>
+                <span class="truncate">Lain-lain</span>
                 <span id="badge-umum" class="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
             </button>
         </div>
 
         <!-- Dashboard Ringkasan Keseluruhan -->
-        <section class="bg-surface border border-borderDark rounded-2xl p-4 sm:p-5 shadow-lg">
+        <section id="summary-section" class="bg-surface border border-borderDark rounded-2xl p-4 sm:p-5 shadow-lg">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h2 id="summary-title" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Ringkasan Bulanan</h2>
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -162,10 +162,54 @@
         <!-- Senarai Kad Bulan -->
         <section id="months-container" class="space-y-5"></section>
 
+        <!-- Senarai Jadual Rutin Harian -->
+        <section id="daily-container" class="space-y-5 hidden"></section>
+
         <!-- Senarai Kad Lain-lain / Umum -->
         <section id="general-container" class="space-y-5 hidden"></section>
 
     </main>
+
+    <!-- Modal: Tambah / Edit Rutin Harian -->
+    <div id="daily-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-surface border border-borderDark rounded-2xl w-full max-w-md p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="daily-modal-title" class="text-lg font-semibold text-white">Tambah Bayaran Harian</h3>
+                <button type="button" onclick="closeDailyModal()" class="text-zinc-500 hover:text-white p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <form id="daily-form" onsubmit="handleDailySubmit(event)" class="space-y-4">
+                <input type="hidden" id="edit-daily-id">
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Tarikh *</label>
+                    <input type="date" id="daily-date" required class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Perkara / Bayaran Harian *</label>
+                    <input type="text" id="daily-name" required placeholder="Contoh: Makan tengahari, Minyak motor, Kopi" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Jumlah (RM) *</label>
+                    <input type="number" id="daily-amount" required step="0.01" min="0" placeholder="Contoh: 12.00" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nota (Pilihan)</label>
+                    <input type="text" id="daily-note" placeholder="Contoh: Kedai mamak / Tunai / QR" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeDailyModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Modal: Tambah / Edit Bulan -->
     <div id="month-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
@@ -342,13 +386,31 @@
     <script>
         // Kunci LocalStorage
         const STORAGE_KEY = 'checklist_bajet_bulanan_v2';
+        const DAILY_STORAGE_KEY = 'checklist_bajet_harian_v1';
         const GENERAL_STORAGE_KEY = 'checklist_bajet_umum_v1';
 
         // State aplikasi
         let currentTab = 'bulanan';
         let monthsData = [];
+        let dailyData = [];
         let generalData = [];
         let pendingConfirmAction = null;
+
+        // Dapatkan tarikh hari ini dalam format YYYY-MM-DD
+        function getTodayISO() {
+            const d = new Date();
+            const yr = d.getFullYear();
+            const mo = String(d.getMonth() + 1).padStart(2, '0');
+            const da = String(d.getDate()).padStart(2, '0');
+            return `${yr}-${mo}-${da}`;
+        }
+
+        function formatDisplayDate(iso) {
+            if (!iso) return '-';
+            const parts = String(iso).split('-');
+            if (parts.length !== 3) return iso;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
 
         // Jana pilihan tahun 2027 hingga 2038
         function populateYearSelect() {
@@ -367,12 +429,12 @@
         // Muat data dari LocalStorage
         function loadData() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                monthsData = saved ? JSON.parse(saved) : [];
-                if (!Array.isArray(monthsData)) monthsData = [];
+                const savedDaily = localStorage.getItem(DAILY_STORAGE_KEY);
+                dailyData = savedDaily ? JSON.parse(savedDaily) : [];
+                if (!Array.isArray(dailyData)) dailyData = [];
             } catch (e) {
-                console.error('Gagal memuat data bulanan:', e);
-                monthsData = [];
+                console.error('Gagal memuat data harian:', e);
+                dailyData = [];
             }
 
             try {
@@ -389,6 +451,7 @@
         function saveData() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(monthsData));
+                localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(dailyData));
                 localStorage.setItem(GENERAL_STORAGE_KEY, JSON.stringify(generalData));
             } catch (e) {
                 console.error('Gagal menyimpan data:', e);
@@ -400,30 +463,40 @@
         function switchTab(tab) {
             currentTab = tab;
             const tabBulanan = document.getElementById('tab-bulanan');
+            const tabHarian = document.getElementById('tab-harian');
             const tabUmum = document.getElementById('tab-umum');
             const monthsContainer = document.getElementById('months-container');
+            const dailyContainer = document.getElementById('daily-container');
             const generalContainer = document.getElementById('general-container');
+            const summarySection = document.getElementById('summary-section');
             const headerAddText = document.getElementById('header-add-btn-text');
             const summaryTitle = document.getElementById('summary-title');
 
-            if (tab === 'bulanan') {
-                tabBulanan.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-zinc-800 text-white shadow-sm';
-                tabBulanan.querySelector('svg').classList.add('text-emerald-400');
-                tabUmum.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400 hover:text-zinc-200';
-                tabUmum.querySelector('svg').classList.remove('text-emerald-400');
+            const activeCls = 'py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm';
+            const inactiveCls = 'py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200';
 
-                monthsContainer.classList.remove('hidden');
-                generalContainer.classList.add('hidden');
+            tabBulanan.className = tab === 'bulanan' ? activeCls : inactiveCls;
+            tabHarian.className = tab === 'harian' ? activeCls : inactiveCls;
+            tabUmum.className = tab === 'umum' ? activeCls : inactiveCls;
+
+            tabBulanan.querySelector('svg').classList.toggle('text-emerald-400', tab === 'bulanan');
+            tabHarian.querySelector('svg').classList.toggle('text-emerald-400', tab === 'harian');
+            tabUmum.querySelector('svg').classList.toggle('text-emerald-400', tab === 'umum');
+
+            monthsContainer.classList.toggle('hidden', tab !== 'bulanan');
+            dailyContainer.classList.toggle('hidden', tab !== 'harian');
+            generalContainer.classList.toggle('hidden', tab !== 'umum');
+            if (summarySection) {
+                summarySection.classList.toggle('hidden', tab === 'harian');
+            }
+
+            if (tab === 'bulanan') {
                 headerAddText.textContent = 'Tambah Bulan';
                 summaryTitle.textContent = 'Ringkasan Bulanan';
+            } else if (tab === 'harian') {
+                headerAddText.textContent = 'Tambah Harian';
+                summaryTitle.textContent = 'Ringkasan Rutin Harian';
             } else {
-                tabUmum.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-zinc-800 text-white shadow-sm';
-                tabUmum.querySelector('svg').classList.add('text-emerald-400');
-                tabBulanan.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400 hover:text-zinc-200';
-                tabBulanan.querySelector('svg').classList.remove('text-emerald-400');
-
-                monthsContainer.classList.add('hidden');
-                generalContainer.classList.remove('hidden');
                 headerAddText.textContent = 'Tambah Kategori';
                 summaryTitle.textContent = 'Ringkasan Lain-lain / Umum';
             }
@@ -434,6 +507,8 @@
         function handleHeaderAddClick() {
             if (currentTab === 'bulanan') {
                 openAddMonthModal();
+            } else if (currentTab === 'harian') {
+                openAddDailyModal();
             } else {
                 openAddGeneralModal();
             }
@@ -442,6 +517,7 @@
         // Render keseluruhan aplikasi
         function renderApp() {
             renderMonths();
+            renderDaily();
             renderGeneral();
             updateSummaryDashboard();
             updateTabBadges();
@@ -449,9 +525,153 @@
 
         function updateTabBadges() {
             const bBulanan = document.getElementById('badge-bulanan');
+            const bHarian = document.getElementById('badge-harian');
             const bUmum = document.getElementById('badge-umum');
             if (bBulanan) bBulanan.textContent = String(monthsData.length);
+            if (bHarian) bHarian.textContent = String(dailyData.length);
             if (bUmum) bUmum.textContent = String(generalData.length);
+        }
+
+        function renderDaily() {
+            const container = document.getElementById('daily-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (dailyData.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 px-6 bg-surface/40 border border-dashed border-borderDark rounded-2xl">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <h3 class="text-base font-semibold text-white mb-1.5">Rutin Harian Masih Kosong</h3>
+                        <p class="text-zinc-500 text-xs sm:text-sm max-w-xs mx-auto mb-6">Rekod bayaran harian anda dalam bentuk jadual.</p>
+                        <button onclick="openAddDailyModal()" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-semibold px-5 py-2.5 rounded-xl transition active:scale-95">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Tambah Bayaran Harian</span>
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...dailyData].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            let tableTotal = 0;
+
+            // Kumpulkan rekod mengikut tarikh
+            const groupedByDate = {};
+            sorted.forEach(row => {
+                const key = row.date || 'Tiada Tarikh';
+                if (!groupedByDate[key]) groupedByDate[key] = [];
+                groupedByDate[key].push(row);
+            });
+
+            const uniqueDates = Object.keys(groupedByDate).sort((a, b) => b.localeCompare(a));
+            const validDates = uniqueDates.filter(d => d !== 'Tiada Tarikh').sort();
+            let dateRangeLabel = '';
+            if (validDates.length === 1) {
+                dateRangeLabel = formatDisplayDate(validDates[0]);
+            } else if (validDates.length > 1) {
+                dateRangeLabel = `${formatDisplayDate(validDates[0])} – ${formatDisplayDate(validDates[validDates.length - 1])}`;
+            }
+
+            let rowCounter = 1;
+            const rowsHTML = uniqueDates.map(dateKey => {
+                const groupRows = groupedByDate[dateKey];
+                let dateSubtotal = 0;
+
+                const itemRows = groupRows.map(row => {
+                    const amt = Number(row.amount) || 0;
+                    dateSubtotal += amt;
+                    tableTotal += amt;
+                    const currentIdx = rowCounter++;
+                    return `
+                        <tr class="border-t border-borderDark/50 hover:bg-surfaceHover/60 transition">
+                            <td class="px-3 py-3 text-center text-[11px] text-zinc-500 font-medium w-10">
+                                ${currentIdx}
+                            </td>
+                            <td class="px-3 py-3 text-xs whitespace-nowrap">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-zinc-900 border border-borderDark/80 text-zinc-300 font-medium">
+                                    ${escapeHTML(formatDisplayDate(row.date))}
+                                </span>
+                            </td>
+                            <td class="px-3 py-3 text-xs sm:text-sm min-w-[140px]">
+                                <div class="text-white font-medium">${escapeHTML(row.name)}</div>
+                                ${row.note ? `<div class="text-[11px] text-zinc-400 mt-0.5">${escapeHTML(row.note)}</div>` : ''}
+                            </td>
+                            <td class="px-3 py-3 text-xs sm:text-sm text-right font-semibold whitespace-nowrap text-emerald-400">
+                                ${formatRM(amt)}
+                            </td>
+                            <td class="px-3 py-3 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1">
+                                    <button onclick="openEditDailyModal('${row.id}')" title="Edit" class="p-1.5 text-zinc-500 hover:text-emerald-400 rounded-lg hover:bg-zinc-800 transition">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                                    </button>
+                                    <button onclick="confirmDeleteDaily('${row.id}')" title="Padam" class="p-1.5 text-zinc-500 hover:text-red-400 rounded-lg hover:bg-zinc-800 transition">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                const subtotalRow = `
+                    <tr class="border-t border-borderDark/60 bg-zinc-900/60">
+                        <td colspan="3" class="px-3 py-2 text-[11px] font-medium text-zinc-400 text-right">
+                            Jumlah ${escapeHTML(formatDisplayDate(dateKey))} <span class="text-zinc-500">(${groupRows.length} rekod)</span>
+                        </td>
+                        <td class="px-3 py-2 text-xs font-bold text-amber-400 text-right whitespace-nowrap">
+                            ${formatRM(dateSubtotal)}
+                        </td>
+                        <td class="px-3 py-2"></td>
+                    </tr>
+                `;
+
+                return itemRows + subtotalRow;
+            }).join('');
+
+            const card = document.createElement('article');
+            card.className = 'bg-surface border border-borderDark rounded-2xl overflow-hidden shadow-md';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-borderDark/70">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Jadual Bayaran Harian</h3>
+                        ${dateRangeLabel ? `<p class="text-[11px] text-zinc-400 mt-0.5">Tarikh Keseluruhan: <span class="text-zinc-200 font-medium">${escapeHTML(dateRangeLabel)}</span> (${validDates.length} hari)</p>` : ''}
+                    </div>
+                    <button onclick="openAddDailyModal()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">
+                        + Tambah
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-oled/70 text-[10px] sm:text-xs uppercase tracking-wider text-zinc-400">
+                                <th class="px-3 py-3 text-center w-10">#</th>
+                                <th class="px-3 py-3">Tarikh</th>
+                                <th class="px-3 py-3">Perkara</th>
+                                <th class="px-3 py-3 text-right">Jumlah</th>
+                                <th class="px-3 py-3 text-right">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHTML}
+                        </tbody>
+                        <tfoot>
+                            <tr class="border-t border-borderDark bg-oled/60">
+                                <td colspan="3" class="px-3 py-3 text-right">
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Jumlah Keseluruhan</div>
+                                    ${dateRangeLabel ? `<div class="text-[10px] text-zinc-500 mt-0.5">${escapeHTML(dateRangeLabel)} (${validDates.length} hari)</div>` : ''}
+                                </td>
+                                <td class="px-3 py-3 text-sm font-bold text-emerald-400 text-right whitespace-nowrap">
+                                    ${formatRM(tableTotal)}
+                                </td>
+                                <td class="px-3 py-3"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            `;
+            container.appendChild(card);
         }
 
         function renderMonths() {
@@ -725,28 +945,37 @@
         }
 
         function updateSummaryDashboard() {
-            const activeList = currentTab === 'bulanan' ? monthsData : generalData;
             let totalItems = 0;
             let totalPaid = 0;
             let totalUnpaid = 0;
             let totalIncomeReceived = 0;
             let totalBudget = 0;
 
-            activeList.forEach(group => {
-                totalBudget += Number(group.budget) || 0;
-                (group.items || []).forEach(item => {
+            if (currentTab === 'harian') {
+                dailyData.forEach(item => {
                     const amt = Number(item.amount) || 0;
-                    if (item.flow === 'income') {
-                        if (item.checked) totalIncomeReceived += amt;
-                    } else {
-                        totalItems += amt;
-                        if (item.checked) totalPaid += amt;
-                        else totalUnpaid += amt;
-                    }
+                    totalItems += amt;
+                    if (item.checked) totalPaid += amt;
+                    else totalUnpaid += amt;
                 });
-            });
+            } else {
+                const activeList = currentTab === 'bulanan' ? monthsData : generalData;
+                activeList.forEach(group => {
+                    totalBudget += Number(group.budget) || 0;
+                    (group.items || []).forEach(item => {
+                        const amt = Number(item.amount) || 0;
+                        if (item.flow === 'income') {
+                            if (item.checked) totalIncomeReceived += amt;
+                        } else {
+                            totalItems += amt;
+                            if (item.checked) totalPaid += amt;
+                            else totalUnpaid += amt;
+                        }
+                    });
+                });
+            }
 
-            const balance = totalBudget - totalItems + totalIncomeReceived;
+            const balance = currentTab === 'harian' ? 0 : (totalBudget - totalItems + totalIncomeReceived);
             document.getElementById('grand-total-items').textContent = formatRM(totalItems);
             document.getElementById('grand-total-paid').textContent = formatRM(totalPaid);
             document.getElementById('grand-total-unpaid').textContent = formatRM(totalUnpaid);
@@ -756,6 +985,99 @@
             grandBalanceEl.className = balance < 0
                 ? 'text-lg sm:text-xl font-bold text-red-400'
                 : 'text-lg sm:text-xl font-bold text-white';
+        }
+
+        // ================= TINDAKAN RUTIN HARIAN =================
+
+        function openAddDailyModal() {
+            document.getElementById('daily-modal-title').textContent = 'Tambah Bayaran Harian';
+            document.getElementById('edit-daily-id').value = '';
+            document.getElementById('daily-date').value = getTodayISO();
+            document.getElementById('daily-name').value = '';
+            document.getElementById('daily-amount').value = '';
+            document.getElementById('daily-note').value = '';
+
+            const modal = document.getElementById('daily-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('daily-name').focus(), 100);
+        }
+
+        function openEditDailyModal(id) {
+            const row = dailyData.find(r => r.id === id);
+            if (!row) return;
+
+            document.getElementById('daily-modal-title').textContent = 'Edit Bayaran Harian';
+            document.getElementById('edit-daily-id').value = row.id;
+            document.getElementById('daily-date').value = row.date || getTodayISO();
+            document.getElementById('daily-name').value = row.name;
+            document.getElementById('daily-amount').value = row.amount;
+            document.getElementById('daily-note').value = row.note || '';
+
+            const modal = document.getElementById('daily-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDailyModal() {
+            const modal = document.getElementById('daily-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleDailySubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-daily-id').value;
+            const date = document.getElementById('daily-date').value || getTodayISO();
+            const name = document.getElementById('daily-name').value.trim();
+            const amount = parseFloat(document.getElementById('daily-amount').value) || 0;
+            const note = document.getElementById('daily-note').value.trim();
+
+            if (editId) {
+                const row = dailyData.find(r => r.id === editId);
+                if (row) {
+                    row.date = date;
+                    row.name = name;
+                    row.amount = amount;
+                    row.note = note;
+                    showToast('Bayaran harian dikemas kini');
+                }
+            } else {
+                dailyData.push({
+                    id: generateId('d'),
+                    date: date,
+                    name: name,
+                    amount: amount,
+                    note: note,
+                    checked: false
+                });
+                showToast('Bayaran harian ditambah');
+            }
+
+            saveData();
+            renderApp();
+            closeDailyModal();
+        }
+
+        function toggleDailyCheck(id) {
+            const row = dailyData.find(r => r.id === id);
+            if (!row) return;
+            row.checked = !row.checked;
+            saveData();
+            renderApp();
+        }
+
+        function confirmDeleteDaily(id) {
+            openConfirmModal(
+                'Padam Bayaran Harian?',
+                'Rekod ini akan dibuang daripada jadual rutin harian.',
+                () => {
+                    dailyData = dailyData.filter(r => r.id !== id);
+                    saveData();
+                    renderApp();
+                    showToast('Rekod harian dipadam');
+                }
+            );
         }
 
         // ================= TINDAKAN BULAN =================
@@ -1163,9 +1485,10 @@
         function confirmResetData() {
             openConfirmModal(
                 'Kosongkan Semua Data?',
-                'Semua rekod bulanan dan kategori lain-lain akan dipadam sepenuhnya daripada peranti ini.',
+                'Semua rekod bulanan, rutin harian dan kategori lain-lain akan dipadam sepenuhnya daripada peranti ini.',
                 () => {
                     monthsData = [];
+                    dailyData = [];
                     generalData = [];
                     saveData();
                     renderApp();
@@ -1177,9 +1500,10 @@
         function exportData() {
             try {
                 const payload = {
-                    version: 2,
+                    version: 3,
                     exportedAt: new Date().toISOString(),
                     monthsData: monthsData,
+                    dailyData: dailyData,
                     generalData: generalData
                 };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1217,6 +1541,7 @@
                         showToast('Data bulanan berjaya diimport!');
                     } else if (imported && typeof imported === 'object') {
                         monthsData = Array.isArray(imported.monthsData) ? imported.monthsData : [];
+                        dailyData = Array.isArray(imported.dailyData) ? imported.dailyData : [];
                         generalData = Array.isArray(imported.generalData) ? imported.generalData : [];
                         saveData();
                         renderApp();
@@ -1272,6 +1597,7 @@
         window.addEventListener('click', (e) => {
             if (e.target.id === 'item-modal') closeItemModal();
             if (e.target.id === 'month-modal') closeMonthModal();
+            if (e.target.id === 'daily-modal') closeDailyModal();
             if (e.target.id === 'general-modal') closeGeneralModal();
             if (e.target.id === 'confirm-modal') closeConfirmModal();
             if (e.target.id === 'partial-modal') closePartialModal();
