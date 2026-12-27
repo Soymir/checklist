@@ -307,6 +307,35 @@
         </div>
     </div>
 
+    <!-- Modal: Bayar Sebahagian / Tolak Baki -->
+    <div id="partial-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-surface border border-borderDark rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-white">Bayar / Tolak Baki</h3>
+                <button type="button" onclick="closePartialModal()" class="text-zinc-500 hover:text-white p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <p id="partial-item-info" class="text-xs text-zinc-400 mb-4"></p>
+            <form id="partial-form" onsubmit="handlePartialSubmit(event)" class="space-y-4">
+                <input type="hidden" id="partial-type">
+                <input type="hidden" id="partial-parent-id">
+                <input type="hidden" id="partial-item-id">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Berapa anda bayar sekarang? (RM) *</label>
+                    <input type="number" id="partial-pay-amount" required step="0.01" min="0.01" placeholder="Contoh: 15.70" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" id="partial-reset-btn" onclick="resetPartialItem()" class="text-xs text-amber-400 hover:text-amber-300 font-medium hidden">Set semula asal</button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closePartialModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition">Batal</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">Tolak</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Notifikasi Toast -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg transition-all duration-300 opacity-0 pointer-events-none translate-y-4"></div>
 
@@ -477,19 +506,23 @@
                     itemsHTML = items.map(item => {
                         const amt = Number(item.amount) || 0;
                         const isIncome = item.flow === 'income';
+                        const hasOriginal = item.originalAmount !== undefined && item.originalAmount !== null && Number(item.originalAmount) > amt;
                         return `
                         <div class="group flex items-start justify-between gap-3 py-2.5 px-2 -mx-2 rounded-xl hover:bg-surfaceHover/60 transition">
                             <label class="flex items-start gap-3 cursor-pointer flex-1 select-none min-w-0">
                                 <input type="checkbox" class="custom-checkbox mt-0.5" ${item.checked ? 'checked' : ''} onchange="toggleItemCheck('${month.id}', '${item.id}')">
                                 <div class="flex-1 min-w-0">
                                     <p class="text-[15px] leading-snug break-words transition ${item.checked ? 'line-through text-zinc-500' : 'text-zinc-100'}">
-                                        ${escapeHTML(item.name)} - <span class="font-semibold ${item.checked ? 'text-zinc-500' : (isIncome ? 'text-emerald-400' : 'text-white')}">${isIncome ? '+' : ''}${amt.toFixed(2)}</span>
+                                        ${escapeHTML(item.name)} - ${hasOriginal ? `<span class="line-through text-zinc-500 mr-1.5 font-normal">${Number(item.originalAmount).toFixed(2)}</span>` : ''}<span class="font-semibold ${item.checked ? 'text-zinc-500' : (isIncome ? 'text-emerald-400' : 'text-white')}">${isIncome ? '+' : ''}${amt.toFixed(2)}</span>
                                         ${isIncome ? `<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium border border-emerald-500/20">Duit Masuk</span>` : ''}
                                         ${item.note ? `<span class="text-xs ml-1 ${item.checked ? 'text-zinc-600' : 'text-zinc-400'}">${escapeHTML(item.note)}</span>` : ''}
                                     </p>
                                 </div>
                             </label>
                             <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition shrink-0">
+                                <button onclick="openPartialModal('${month.id}', '${item.id}', 'bulanan')" title="Tolak / Bayar sebahagian" class="p-1.5 text-zinc-500 hover:text-amber-400 rounded-lg hover:bg-zinc-800 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                </button>
                                 <button onclick="openEditItemModal('${month.id}', '${item.id}', 'bulanan')" title="Edit item" class="p-1.5 text-zinc-500 hover:text-emerald-400 rounded-lg hover:bg-zinc-800 transition">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
                                 </button>
@@ -608,19 +641,23 @@
                     itemsHTML = items.map(item => {
                         const amt = Number(item.amount) || 0;
                         const isIncome = item.flow === 'income';
+                        const hasOriginal = item.originalAmount !== undefined && item.originalAmount !== null && Number(item.originalAmount) > amt;
                         return `
                         <div class="group flex items-start justify-between gap-3 py-2.5 px-2 -mx-2 rounded-xl hover:bg-surfaceHover/60 transition">
                             <label class="flex items-start gap-3 cursor-pointer flex-1 select-none min-w-0">
                                 <input type="checkbox" class="custom-checkbox mt-0.5" ${item.checked ? 'checked' : ''} onchange="toggleGeneralItemCheck('${cat.id}', '${item.id}')">
                                 <div class="flex-1 min-w-0">
                                     <p class="text-[15px] leading-snug break-words transition ${item.checked ? 'line-through text-zinc-500' : 'text-zinc-100'}">
-                                        ${escapeHTML(item.name)} - <span class="font-semibold ${item.checked ? 'text-zinc-500' : (isIncome ? 'text-emerald-400' : 'text-white')}">${isIncome ? '+' : ''}${amt.toFixed(2)}</span>
+                                        ${escapeHTML(item.name)} - ${hasOriginal ? `<span class="line-through text-zinc-500 mr-1.5 font-normal">${Number(item.originalAmount).toFixed(2)}</span>` : ''}<span class="font-semibold ${item.checked ? 'text-zinc-500' : (isIncome ? 'text-emerald-400' : 'text-white')}">${isIncome ? '+' : ''}${amt.toFixed(2)}</span>
                                         ${isIncome ? `<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium border border-emerald-500/20">Duit Masuk</span>` : ''}
                                         ${item.note ? `<span class="text-xs ml-1 ${item.checked ? 'text-zinc-600' : 'text-zinc-400'}">${escapeHTML(item.note)}</span>` : ''}
                                     </p>
                                 </div>
                             </label>
                             <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition shrink-0">
+                                <button onclick="openPartialModal('${cat.id}', '${item.id}', 'umum')" title="Tolak / Bayar sebahagian" class="p-1.5 text-zinc-500 hover:text-amber-400 rounded-lg hover:bg-zinc-800 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                </button>
                                 <button onclick="openEditItemModal('${cat.id}', '${item.id}', 'umum')" title="Edit item" class="p-1.5 text-zinc-500 hover:text-emerald-400 rounded-lg hover:bg-zinc-800 transition">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
                                 </button>
@@ -899,6 +936,7 @@
                     item.name = name;
                     item.flow = flow;
                     item.amount = amount;
+                    item.originalAmount = null;
                     item.note = note;
                     showToast('Item berjaya dikemas kini');
                 }
@@ -936,140 +974,92 @@
             );
         }
 
-        // ================= TINDAKAN KATEGORI UMUM =================
+        // ================= TINDAKAN BAYAR SEBAHAGIAN / TOLAK =================
 
-        function openAddGeneralModal() {
-            document.getElementById('general-modal-title').textContent = 'Tambah Kategori Baru';
-            document.getElementById('edit-general-id').value = '';
-            document.getElementById('general-name').value = '';
-            document.getElementById('general-budget').value = '';
+        function openPartialModal(parentId, itemId, type = 'bulanan') {
+            const list = type === 'bulanan' ? monthsData : generalData;
+            const parent = list.find(m => m.id === parentId);
+            if (!parent) return;
+            const item = parent.items.find(i => i.id === itemId);
+            if (!item) return;
 
-            const modal = document.getElementById('general-modal');
+            document.getElementById('partial-type').value = type;
+            document.getElementById('partial-parent-id').value = parentId;
+            document.getElementById('partial-item-id').value = itemId;
+            document.getElementById('partial-pay-amount').value = '';
+
+            const amt = Number(item.amount) || 0;
+            const orig = (item.originalAmount !== undefined && item.originalAmount !== null) ? Number(item.originalAmount) : null;
+            const infoEl = document.getElementById('partial-item-info');
+            infoEl.innerHTML = `<span class="text-white font-semibold">${escapeHTML(item.name)}</span> — Baki semasa: <span class="text-emerald-400 font-semibold">${formatRM(amt)}</span>${orig ? ` (Asal: ${formatRM(orig)})` : ''}`;
+
+            const resetBtn = document.getElementById('partial-reset-btn');
+            if (orig && orig > amt) {
+                resetBtn.classList.remove('hidden');
+            } else {
+                resetBtn.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('partial-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            setTimeout(() => document.getElementById('general-name').focus(), 100);
+            setTimeout(() => document.getElementById('partial-pay-amount').focus(), 100);
         }
 
-        function openEditGeneralModal(catId) {
-            const cat = generalData.find(c => c.id === catId);
-            if (!cat) return;
-
-            document.getElementById('general-modal-title').textContent = 'Edit Kategori';
-            document.getElementById('edit-general-id').value = catId;
-            document.getElementById('general-name').value = cat.name;
-            document.getElementById('general-budget').value = (cat.budget !== null && cat.budget !== undefined && cat.budget !== 0) ? cat.budget : '';
-
-            const modal = document.getElementById('general-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeGeneralModal() {
-            const modal = document.getElementById('general-modal');
+        function closePartialModal() {
+            const modal = document.getElementById('partial-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        function handleGeneralSubmit(e) {
+        function handlePartialSubmit(e) {
             e.preventDefault();
-            const editId = document.getElementById('edit-general-id').value;
-            const name = document.getElementById('general-name').value.trim();
-            const budgetRaw = document.getElementById('general-budget').value.trim();
-            const budget = budgetRaw !== '' ? parseFloat(budgetRaw) : null;
+            const type = document.getElementById('partial-type').value || 'bulanan';
+            const parentId = document.getElementById('partial-parent-id').value;
+            const itemId = document.getElementById('partial-item-id').value;
+            const payAmt = parseFloat(document.getElementById('partial-pay-amount').value) || 0;
 
-            if (editId) {
-                const cat = generalData.find(c => c.id === editId);
-                if (cat) {
-                    cat.name = name;
-                    cat.budget = budget;
-                    showToast('Kategori dikemas kini');
-                }
-            } else {
-                generalData.push({
-                    id: generateId('g'),
-                    name: name,
-                    budget: budget,
-                    items: []
-                });
-                showToast(`Kategori ${name} ditambah`);
+            const list = type === 'bulanan' ? monthsData : generalData;
+            const parent = list.find(m => m.id === parentId);
+            if (!parent) return;
+            const item = parent.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (item.originalAmount === undefined || item.originalAmount === null) {
+                item.originalAmount = Number(item.amount) || 0;
+            }
+
+            const newAmt = Math.max(0, (Number(item.amount) || 0) - payAmt);
+            item.amount = Number(newAmt.toFixed(2));
+            if (item.amount === 0) {
+                item.checked = true;
             }
 
             saveData();
             renderApp();
-            closeGeneralModal();
+            closePartialModal();
+            showToast(`Ditolak ${formatRM(payAmt)}. Baki: ${formatRM(item.amount)}`);
         }
 
-        function confirmDeleteGeneral(catId) {
-            const cat = generalData.find(c => c.id === catId);
-            if (!cat) return;
-            openConfirmModal(
-                `Padam ${cat.name}?`,
-                'Semua item dalam kategori ini juga akan dipadam.',
-                () => {
-                    generalData = generalData.filter(c => c.id !== catId);
-                    saveData();
-                    renderApp();
-                    showToast(`Kategori ${cat.name} dipadam`);
-                }
-            );
-        }
+        function resetPartialItem() {
+            const type = document.getElementById('partial-type').value || 'bulanan';
+            const parentId = document.getElementById('partial-parent-id').value;
+            const itemId = document.getElementById('partial-item-id').value;
 
-        // ================= MODAL PENGESAHAN =================
+            const list = type === 'bulanan' ? monthsData : generalData;
+            const parent = list.find(m => m.id === parentId);
+            if (!parent) return;
+            const item = parent.items.find(i => i.id === itemId);
+            if (!item) return;
 
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            pendingConfirmAction = onConfirm;
-
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            pendingConfirmAction = null;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function confirmResetData() {
-            openConfirmModal(
-                'Padam Semua Data?',
-                'Semua bulan, kategori umum, dan item akan dipadam supaya checklist kembali kosong sepenuhnya.',
-                () => {
-                    monthsData = [];
-                    generalData = [];
-                    saveData();
-                    renderApp();
-                    showToast('Semua data telah dikosongkan');
-                }
-            );
-        }
-
-        // ================= EKSPORT & IMPORT JSON =================
-
-        function exportData() {
-            try {
-                const payload = {
-                    version: 2,
-                    monthsData: monthsData,
-                    generalData: generalData
-                };
-                const dataStr = JSON.stringify(payload, null, 2);
-                const blob = new Blob([dataStr], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `checklist-bajet-${new Date().toISOString().slice(0, 10)}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showToast('Data berjaya dieksport (JSON)');
-            } catch (e) {
-                console.error('Gagal eksport:', e);
-                showToast('Gagal mengeksport data', true);
+            if (item.originalAmount !== undefined && item.originalAmount !== null) {
+                item.amount = Number(item.originalAmount);
+                item.originalAmount = null;
+                item.checked = false;
+                saveData();
+                renderApp();
+                closePartialModal();
+                showToast('Jumlah dikembalikan ke asal');
             }
         }
 
@@ -1149,6 +1139,7 @@
             if (e.target.id === 'month-modal') closeMonthModal();
             if (e.target.id === 'general-modal') closeGeneralModal();
             if (e.target.id === 'confirm-modal') closeConfirmModal();
+            if (e.target.id === 'partial-modal') closePartialModal();
         });
 
         document.addEventListener('DOMContentLoaded', () => {
