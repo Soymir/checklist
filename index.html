@@ -182,6 +182,62 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Bulan *</label>
+                        <select id="month-select" required class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500 transition">
+                            <option value="Januari">Januari</option>
+                            <option value="Februari">Februari</option>
+                            <option value="Mac">Mac</option>
+                            <option value="April">April</option>
+                            <option value="Mei">Mei</option>
+                            <option value="Jun">Jun</option>
+                            <option value="Julai">Julai</option>
+                            <option value="Ogos">Ogos</option>
+                            <option value="September">September</option>
+                            <option value="Oktober">Oktober</option>
+                            <option value="November">November</option>
+                            <option value="Disember">Disember</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Tahun *</label>
+                        <select id="year-select" required class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500 transition"></select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Bajet (RM) *</label>
+                    <input type="number" id="month-budget" required step="0.01" min="0" placeholder="Contoh: 400.00" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeMonthModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Tambah / Edit Item -->
+    <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-surface border border-borderDark rounded-2xl w-full max-w-md p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="item-modal-title" class="text-lg font-semibold text-white">Tambah Item Baru</h3>
+                <button type="button" onclick="closeItemModal()" class="text-zinc-500 hover:text-white p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <form id="item-form" onsubmit="handleItemSubmit(event)" class="space-y-4">
+                <input type="hidden" id="item-type" value="bulanan">
+                <input type="hidden" id="item-month-id">
+                <input type="hidden" id="item-id">
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nama Item *</label>
+                    <input type="text" id="item-name" required placeholder="Contoh: Spaylater, Hutang kawan, dll." class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <div>
                     <label class="block text-xs font-medium text-zinc-400 mb-1.5">Jenis Item *</label>
                     <select id="item-flow" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500 transition">
                         <option value="expense">Perbelanjaan / Saya Bayar (−)</option>
