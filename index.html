@@ -348,6 +348,24 @@
                 <button type="button" onclick="closeGeneralModal()" class="text-zinc-500 hover:text-white p-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
+            </div>
+
+            <form id="general-form" onsubmit="handleGeneralSubmit(event)" class="space-y-4">
+                <input type="hidden" id="edit-general-id">
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nama Kategori *</label>
+                    <input type="text" id="general-name" required placeholder="Contoh: Simpanan, Wishlist, Hutang" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeGeneralModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal: Tetapkan Bajet Bersama (Harian & Lain-lain) -->
     <div id="shared-budget-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div class="bg-surface border border-borderDark rounded-2xl w-full max-w-sm p-5 shadow-2xl">
@@ -894,12 +912,7 @@
                     }
                 });
 
-                const hasBudget = cat.budget !== null && cat.budget !== undefined && cat.budget !== '' && Number(cat.budget) > 0;
-                const catBudget = hasBudget ? Number(cat.budget) : 0;
-                const catBalance = hasBudget ? (catBudget - catTotal + catIncomeReceived) : 0;
-                const isOverBudget = hasBudget && catBalance < 0;
-                const effectiveBudget = catBudget + catIncomeReceived;
-                const progressPct = hasBudget && effectiveBudget > 0 ? Math.min(100, (catTotal / effectiveBudget) * 100) : (catTotal > 0 ? Math.min(100, (catPaid / catTotal) * 100) : 0);
+                const progressPct = catTotal > 0 ? Math.min(100, (catPaid / catTotal) * 100) : 0;
 
                 let itemsHTML = '';
                 if (items.length === 0) {
@@ -942,7 +955,6 @@
                     <div class="flex items-start justify-between gap-2 mb-3">
                         <div class="flex flex-wrap items-baseline gap-2">
                             <h3 class="text-xl font-bold text-white tracking-tight">${escapeHTML(cat.name)}</h3>
-                            ${hasBudget ? `<span class="text-sm font-medium text-zinc-400">(Sasaran RM ${catBudget.toFixed(2)})</span>` : ''}
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button onclick="openEditGeneralModal('${cat.id}')" title="Edit Kategori" class="p-1.5 text-zinc-500 hover:text-zinc-200 rounded-lg hover:bg-zinc-800 transition">
@@ -964,10 +976,10 @@
                     </button>
 
                     <div class="w-full bg-oled h-1.5 rounded-full overflow-hidden mb-3">
-                        <div class="h-full rounded-full transition-all duration-500 ${isOverBudget ? 'bg-red-500' : 'bg-emerald-500'}" style="width: ${progressPct}%"></div>
+                        <div class="h-full rounded-full transition-all duration-500 bg-emerald-500" style="width: ${progressPct}%"></div>
                     </div>
 
-                    <div class="grid grid-cols-2 ${hasBudget ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-2 pt-1 text-xs">
+                    <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
                         <div class="bg-oled/50 rounded-lg px-2.5 py-2 border border-borderDark/50">
                             <span class="block text-[10px] text-zinc-500 uppercase">Jumlah Item</span>
                             <span class="font-semibold text-zinc-200">${formatRM(catTotal)}</span>
@@ -980,11 +992,6 @@
                             <span class="block text-[10px] text-amber-500/80 uppercase">Belum Selesai</span>
                             <span class="font-semibold text-amber-400">${formatRM(catUnpaid)}</span>
                         </div>
-                        ${hasBudget ? `
-                        <div class="bg-oled/50 rounded-lg px-2.5 py-2 border ${isOverBudget ? 'border-red-500/40 bg-red-500/5' : 'border-borderDark/50'}">
-                            <span class="block text-[10px] ${isOverBudget ? 'text-red-400' : 'text-zinc-500'} uppercase">${isOverBudget ? 'Lebih Sasaran' : 'Baki Sasaran'}</span>
-                            <span class="font-bold ${isOverBudget ? 'text-red-400' : 'text-white'}">${formatRM(catBalance)}</span>
-                        </div>` : ''}
                     </div>
                 `;
                 container.appendChild(card);
@@ -1519,7 +1526,6 @@
             document.getElementById('general-modal-title').textContent = 'Tambah Kategori Baru';
             document.getElementById('edit-general-id').value = '';
             document.getElementById('general-name').value = '';
-            document.getElementById('general-budget').value = '';
 
             const modal = document.getElementById('general-modal');
             modal.classList.remove('hidden');
@@ -1534,7 +1540,6 @@
             document.getElementById('general-modal-title').textContent = 'Edit Kategori';
             document.getElementById('edit-general-id').value = catId;
             document.getElementById('general-name').value = cat.name;
-            document.getElementById('general-budget').value = cat.budget !== null && cat.budget !== undefined ? cat.budget : '';
 
             const modal = document.getElementById('general-modal');
             modal.classList.remove('hidden');
@@ -1551,21 +1556,19 @@
             e.preventDefault();
             const editId = document.getElementById('edit-general-id').value;
             const name = document.getElementById('general-name').value.trim();
-            const budgetRaw = document.getElementById('general-budget').value;
-            const budget = budgetRaw === '' ? null : (parseFloat(budgetRaw) || 0);
 
             if (editId) {
                 const cat = generalData.find(c => c.id === editId);
                 if (cat) {
                     cat.name = name;
-                    cat.budget = budget;
+                    cat.budget = null;
                     showToast('Kategori berjaya dikemas kini');
                 }
             } else {
                 generalData.push({
                     id: generateId('g'),
                     name: name,
-                    budget: budget,
+                    budget: null,
                     items: []
                 });
                 showToast(`${name} ditambah`);
