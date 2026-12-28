@@ -649,8 +649,9 @@
                     dateSubtotal += amt;
                     tableTotal += amt;
                     const currentIdx = rowCounter++;
+                    const isExcluded = row.excludeFromBudget === true;
                     return `
-                        <tr class="border-t border-borderDark/50 hover:bg-surfaceHover/60 transition">
+                        <tr class="border-t border-borderDark/50 hover:bg-surfaceHover/60 transition ${isExcluded ? 'opacity-65' : ''}">
                             <td class="px-3 py-3 text-center text-[11px] text-zinc-500 font-medium w-10">
                                 ${currentIdx}
                             </td>
@@ -660,14 +661,20 @@
                                 </span>
                             </td>
                             <td class="px-3 py-3 text-xs sm:text-sm min-w-[140px]">
-                                <div class="text-white font-medium">${escapeHTML(row.name)}</div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="${isExcluded ? 'line-through text-zinc-400' : 'text-white'} font-medium">${escapeHTML(row.name)}</span>
+                                    ${isExcluded ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-medium">Tak dikira</span>` : ''}
+                                </div>
                                 ${row.note ? `<div class="text-[11px] text-zinc-400 mt-0.5">${escapeHTML(row.note)}</div>` : ''}
                             </td>
-                            <td class="px-3 py-3 text-xs sm:text-sm text-right font-semibold whitespace-nowrap text-emerald-400">
+                            <td class="px-3 py-3 text-xs sm:text-sm text-right font-semibold whitespace-nowrap ${isExcluded ? 'line-through text-zinc-500' : 'text-emerald-400'}">
                                 ${formatRM(amt)}
                             </td>
                             <td class="px-3 py-3 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
+                                    <button onclick="toggleDailyExclude('${row.id}')" title="${isExcluded ? 'Kira semula dalam Bajet' : 'Jangan kira dalam Guna (Harian)'}" class="p-1.5 rounded-lg transition ${isExcluded ? 'text-amber-400 bg-amber-500/15 hover:bg-amber-500/25' : 'text-zinc-500 hover:text-amber-400 hover:bg-zinc-800'}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${isExcluded ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>' : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'}</svg>
+                                    </button>
                                     <button onclick="openEditDailyModal('${row.id}')" title="Edit" class="p-1.5 text-zinc-500 hover:text-emerald-400 rounded-lg hover:bg-zinc-800 transition">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
                                     </button>
@@ -1007,7 +1014,10 @@
 
             let dailyTotal = 0;
             dailyData.forEach(item => {
-                dailyTotal += Number(item.amount) || 0;
+                const amt = Number(item.amount) || 0;
+                if (!item.excludeFromBudget) {
+                    dailyTotal += amt;
+                }
             });
 
             let generalExpenseTotal = 0;
@@ -1200,6 +1210,15 @@
             row.checked = !row.checked;
             saveData();
             renderApp();
+        }
+
+        function toggleDailyExclude(id) {
+            const row = dailyData.find(r => r.id === id);
+            if (!row) return;
+            row.excludeFromBudget = !row.excludeFromBudget;
+            saveData();
+            renderApp();
+            showToast(row.excludeFromBudget ? 'Rekod tidak dikira dalam Guna (Harian)' : 'Rekod dikira semula dalam Guna (Harian)');
         }
 
         function confirmDeleteDaily(id) {
