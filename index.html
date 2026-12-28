@@ -167,9 +167,14 @@
                     <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Bajet Bersama (Harian & Lain-lain)</h2>
                     <p class="text-[11px] text-zinc-500 mt-0.5">Jumlah bajet dikongsi antara tab Harian dan Lain-lain.</p>
                 </div>
-                <button onclick="openSharedBudgetModal()" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderDark text-zinc-200 transition active:scale-95">
-                    Tetapkan Bajet
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="openAddSharedBudgetModal()" class="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">
+                        + Tambah Bajet
+                    </button>
+                    <button onclick="openSharedBudgetModal()" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderDark text-zinc-200 transition active:scale-95">
+                        Tetapkan Bajet
+                    </button>
+                </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                 <div class="bg-oled/60 border border-borderDark/70 rounded-xl p-3">
@@ -384,6 +389,29 @@
                 <div class="flex items-center justify-end gap-2 pt-1">
                     <button type="button" onclick="closeSharedBudgetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition">Batal</button>
                     <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Tambah ke Bajet Bersama -->
+    <div id="add-shared-budget-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-surface border border-borderDark rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-white">Tambah Bajet Bersama</h3>
+                <button type="button" onclick="closeAddSharedBudgetModal()" class="text-zinc-500 hover:text-white p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-400 mb-4">Bajet semasa: <strong id="current-shared-budget-display" class="text-emerald-400">RM 0.00</strong></p>
+            <form onsubmit="handleAddSharedBudgetSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Jumlah Nak Tambah (RM) *</label>
+                    <input type="number" id="add-shared-budget-input" required step="0.01" min="0.01" placeholder="Contoh: 30" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeAddSharedBudgetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">Tambah</button>
                 </div>
             </form>
         </div>
@@ -1132,6 +1160,32 @@
             showToast('Bajet bersama berjaya dikemas kini');
         }
 
+        function openAddSharedBudgetModal() {
+            document.getElementById('current-shared-budget-display').textContent = formatRM(sharedBudget);
+            document.getElementById('add-shared-budget-input').value = '';
+            const modal = document.getElementById('add-shared-budget-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('add-shared-budget-input').focus(), 100);
+        }
+
+        function closeAddSharedBudgetModal() {
+            const modal = document.getElementById('add-shared-budget-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddSharedBudgetSubmit(e) {
+            e.preventDefault();
+            const addAmt = parseFloat(document.getElementById('add-shared-budget-input').value) || 0;
+            if (addAmt <= 0) return;
+            sharedBudget = Number((sharedBudget + addAmt).toFixed(2));
+            saveData();
+            renderApp();
+            closeAddSharedBudgetModal();
+            showToast(`Ditambah ${formatRM(addAmt)}. Bajet baru: ${formatRM(sharedBudget)}`);
+        }
+
         // ================= TINDAKAN RUTIN HARIAN =================
 
         function openAddDailyModal() {
@@ -1755,6 +1809,7 @@
             if (e.target.id === 'confirm-modal') closeConfirmModal();
             if (e.target.id === 'partial-modal') closePartialModal();
             if (e.target.id === 'shared-budget-modal') closeSharedBudgetModal();
+            if (e.target.id === 'add-shared-budget-modal') closeAddSharedBudgetModal();
         });
 
         document.addEventListener('DOMContentLoaded', () => {
