@@ -1083,12 +1083,12 @@
             });
 
             // Kemas kini kad Bajet Bersama (Harian & Lain-lain)
-            const sharedUsed = dailyTotal + generalExpenseTotal;
-            const totalSharedIncome = generalIncomeReceived + dailyIncomeTotal;
-            const sharedBalance = sharedBudget - sharedUsed + totalSharedIncome;
+            const netDailyUsed = dailyTotal - dailyIncomeTotal;
+            const sharedUsed = netDailyUsed + generalExpenseTotal;
+            const sharedBalance = sharedBudget - sharedUsed + generalIncomeReceived;
             const isSharedOver = sharedBalance < 0;
-            const sharedEffectiveBudget = sharedBudget + totalSharedIncome;
-            const sharedPct = sharedEffectiveBudget > 0 ? Math.min(100, (sharedUsed / sharedEffectiveBudget) * 100) : 0;
+            const sharedEffectiveBudget = sharedBudget + generalIncomeReceived;
+            const sharedPct = sharedEffectiveBudget > 0 ? Math.min(100, (Math.max(0, sharedUsed) / sharedEffectiveBudget) * 100) : 0;
 
             const sbTotalEl = document.getElementById('shared-budget-total');
             const sbDailyEl = document.getElementById('shared-budget-daily');
@@ -1099,7 +1099,7 @@
             const sbProgress = document.getElementById('shared-budget-progress');
 
             if (sbTotalEl) sbTotalEl.textContent = formatRM(sharedBudget);
-            if (sbDailyEl) sbDailyEl.textContent = formatRM(dailyTotal);
+            if (sbDailyEl) sbDailyEl.textContent = formatRM(netDailyUsed);
             if (sbGenEl) sbGenEl.textContent = formatRM(generalExpenseTotal);
             if (sbBalEl) {
                 sbBalEl.textContent = formatRM(sharedBalance);
