@@ -102,22 +102,20 @@
                 <span id="header-add-btn-text">Tambah Bulan</span>
             </button>
         </div>
-        <!-- Penukar Tab: Bulanan / Lain-lain / Rutin Harian -->
-        <div class="grid grid-cols-3 gap-1.5 p-1 bg-surface border border-borderDark rounded-2xl">
-            <button id="tab-bulanan" onclick="switchTab('bulanan')" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm">
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+        <!-- Penukar Tab: Bulanan / Harian & Lain-lain -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-surface border border-borderDark rounded-2xl">
+            <button id="tab-bulanan" onclick="switchTab('bulanan')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 <span class="truncate">Bulanan</span>
                 <span id="badge-bulanan" class="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-700 text-zinc-200">0</span>
             </button>
-            <button id="tab-harian" onclick="switchTab('harian')" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200">
+            <button id="tab-gabungan" onclick="switchTab('gabungan')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span class="truncate">Harian</span>
-                <span id="badge-harian" class="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
-            </button>
-            <button id="tab-umum" onclick="switchTab('umum')" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 14l2 2 4-4"/></svg>
-                <span class="truncate">Lain-lain</span>
-                <span id="badge-umum" class="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
+                <span class="truncate">Harian & Lain-lain</span>
+                <span id="badge-gabungan" class="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
             </button>
         </div>
 
@@ -517,46 +515,41 @@
         function switchTab(tab) {
             currentTab = tab;
             const tabBulanan = document.getElementById('tab-bulanan');
-            const tabHarian = document.getElementById('tab-harian');
-            const tabUmum = document.getElementById('tab-umum');
+            const tabGabungan = document.getElementById('tab-gabungan');
             const monthsContainer = document.getElementById('months-container');
             const dailyContainer = document.getElementById('daily-container');
             const generalContainer = document.getElementById('general-container');
             const summarySection = document.getElementById('summary-section');
+            const sharedBudgetCard = document.getElementById('shared-budget-card');
             const headerAddText = document.getElementById('header-add-btn-text');
             const summaryTitle = document.getElementById('summary-title');
 
-            const activeCls = 'py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm';
-            const inactiveCls = 'py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200';
+            const activeCls = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm';
+            const inactiveCls = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200';
 
-            tabBulanan.className = tab === 'bulanan' ? activeCls : inactiveCls;
-            tabHarian.className = tab === 'harian' ? activeCls : inactiveCls;
-            tabUmum.className = tab === 'umum' ? activeCls : inactiveCls;
+            const isBulanan = tab === 'bulanan';
+            tabBulanan.className = isBulanan ? activeCls : inactiveCls;
+            tabGabungan.className = !isBulanan ? activeCls : inactiveCls;
 
-            tabBulanan.querySelector('svg').classList.toggle('text-emerald-400', tab === 'bulanan');
-            tabHarian.querySelector('svg').classList.toggle('text-emerald-400', tab === 'harian');
-            tabUmum.querySelector('svg').classList.toggle('text-emerald-400', tab === 'umum');
+            tabBulanan.querySelector('svg').classList.toggle('text-emerald-400', isBulanan);
+            tabGabungan.querySelector('svg').classList.toggle('text-emerald-400', !isBulanan);
 
-            monthsContainer.classList.toggle('hidden', tab !== 'bulanan');
-            dailyContainer.classList.toggle('hidden', tab !== 'harian');
-            generalContainer.classList.toggle('hidden', tab !== 'umum');
-            const sharedBudgetCard = document.getElementById('shared-budget-card');
+            // Papar Bulanan atau gabungan (Bajet Bersama + Harian + Lain-lain) dalam 1 page
+            monthsContainer.classList.toggle('hidden', !isBulanan);
+            dailyContainer.classList.toggle('hidden', isBulanan);
+            generalContainer.classList.toggle('hidden', isBulanan);
             if (sharedBudgetCard) {
-                sharedBudgetCard.classList.toggle('hidden', tab === 'bulanan');
+                sharedBudgetCard.classList.toggle('hidden', isBulanan);
             }
             if (summarySection) {
-                summarySection.classList.toggle('hidden', tab === 'harian');
+                summarySection.classList.toggle('hidden', !isBulanan);
             }
 
-            if (tab === 'bulanan') {
+            if (isBulanan) {
                 headerAddText.textContent = 'Tambah Bulan';
                 summaryTitle.textContent = 'Ringkasan Bulanan';
-            } else if (tab === 'harian') {
-                headerAddText.textContent = 'Tambah Harian';
-                summaryTitle.textContent = 'Ringkasan Rutin Harian';
             } else {
-                headerAddText.textContent = 'Tambah Kategori';
-                summaryTitle.textContent = 'Ringkasan Lain-lain / Umum';
+                headerAddText.textContent = 'Tambah Harian';
             }
 
             renderApp();
@@ -565,10 +558,8 @@
         function handleHeaderAddClick() {
             if (currentTab === 'bulanan') {
                 openAddMonthModal();
-            } else if (currentTab === 'harian') {
-                openAddDailyModal();
             } else {
-                openAddGeneralModal();
+                openAddDailyModal();
             }
         }
 
@@ -583,11 +574,9 @@
 
         function updateTabBadges() {
             const bBulanan = document.getElementById('badge-bulanan');
-            const bHarian = document.getElementById('badge-harian');
-            const bUmum = document.getElementById('badge-umum');
+            const bGabungan = document.getElementById('badge-gabungan');
             if (bBulanan) bBulanan.textContent = String(monthsData.length);
-            if (bHarian) bHarian.textContent = String(dailyData.length);
-            if (bUmum) bUmum.textContent = String(generalData.length);
+            if (bGabungan) bGabungan.textContent = String(dailyData.length + generalData.length);
         }
 
         function renderDaily() {
