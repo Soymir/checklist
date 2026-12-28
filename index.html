@@ -104,7 +104,7 @@
         </div>
     </header>
 
-    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+    <main id="main-content" class="max-w-3xl mx-auto px-4 pt-5 space-y-5 transition-all duration-300">
         <!-- Penukar Tab: Bulanan / Harian & Lain-lain -->
         <div class="grid grid-cols-2 gap-1.5 p-1 bg-surface border border-borderDark rounded-2xl">
             <button id="tab-bulanan" onclick="switchTab('bulanan')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-zinc-800 text-white shadow-sm">
@@ -199,11 +199,14 @@
             </div>
         </section>
 
-        <!-- Senarai Jadual Rutin Harian -->
-        <section id="daily-container" class="space-y-5 hidden"></section>
+        <!-- Susunan Bersebelahan: Harian & Lain-lain -->
+        <div id="gabungan-grid" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Senarai Jadual Rutin Harian -->
+            <section id="daily-container" class="lg:col-span-7 space-y-5 min-w-0"></section>
 
-        <!-- Senarai Kad Lain-lain / Umum -->
-        <section id="general-container" class="space-y-5 hidden"></section>
+            <!-- Senarai Kad Lain-lain / Umum -->
+            <section id="general-container" class="lg:col-span-5 space-y-5 min-w-0"></section>
+        </div>
 
     </main>
 
@@ -569,11 +572,11 @@
         // Tukar Tab
         function switchTab(tab) {
             currentTab = tab;
+            const mainContent = document.getElementById('main-content');
             const tabBulanan = document.getElementById('tab-bulanan');
             const tabGabungan = document.getElementById('tab-gabungan');
             const monthsContainer = document.getElementById('months-container');
-            const dailyContainer = document.getElementById('daily-container');
-            const generalContainer = document.getElementById('general-container');
+            const gabunganGrid = document.getElementById('gabungan-grid');
             const summarySection = document.getElementById('summary-section');
             const sharedBudgetCard = document.getElementById('shared-budget-card');
             const headerAddText = document.getElementById('header-add-btn-text');
@@ -589,10 +592,17 @@
             tabBulanan.querySelector('svg').classList.toggle('text-emerald-400', isBulanan);
             tabGabungan.querySelector('svg').classList.toggle('text-emerald-400', !isBulanan);
 
-            // Papar Bulanan atau gabungan (Bajet Bersama + Harian + Lain-lain) dalam 1 page
+            // Lebarkan container bila tab Harian & Lain-lain dibuka supaya paparan bersebelahan selesa
+            if (mainContent) {
+                mainContent.classList.toggle('max-w-3xl', isBulanan);
+                mainContent.classList.toggle('max-w-7xl', !isBulanan);
+            }
+
+            // Papar Bulanan atau gabungan (Bajet Bersama + Harian & Lain-lain bersebelahan)
             monthsContainer.classList.toggle('hidden', !isBulanan);
-            dailyContainer.classList.toggle('hidden', isBulanan);
-            generalContainer.classList.toggle('hidden', isBulanan);
+            if (gabunganGrid) {
+                gabunganGrid.classList.toggle('hidden', isBulanan);
+            }
             if (sharedBudgetCard) {
                 sharedBudgetCard.classList.toggle('hidden', isBulanan);
             }
