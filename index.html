@@ -226,6 +226,15 @@
                 </div>
 
                 <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Jenis Rekod *</label>
+                    <select id="daily-flow" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500 transition">
+                        <option value="expense">Bayaran / Duit Keluar (−)</option>
+                        <option value="income">Dapat Duit / Duit Masuk (+)</option>
+                    </select>
+                    <p class="text-[10px] text-zinc-500 mt-1">Jika pilih Duit Masuk (+), jumlah ini akan automatik ditambah ke Baki Bersama.</p>
+                </div>
+
+                <div>
                     <label class="block text-xs font-medium text-zinc-400 mb-1.5">Perkara / Bayaran Harian *</label>
                     <input type="text" id="daily-name" required placeholder="Contoh: Makan tengahari, Minyak motor, Kopi" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
                 </div>
@@ -674,14 +683,36 @@
 
                 const itemRows = groupRows.map(row => {
                     const amt = Number(row.amount) || 0;
-                    dateSubtotal += amt;
-                    tableTotal += amt;
+                    const isIncome = row.flow === 'income';
+                    if (isIncome) {
+                        dateSubtotal -= amt;
+                        tableTotal -= amt;
+                    } else {
+                        dateSubtotal += amt;
+                        tableTotal += amt;
+                    }
                     const currentIdx = rowCounter++;
                     const isExcluded = row.excludeFromBudget === true;
                     return `
                         <tr class="border-t border-borderDark/50 hover:bg-surfaceHover/60 transition ${isExcluded ? 'opacity-65' : ''}">
                             <td class="px-3 py-3 text-center text-[11px] text-zinc-500 font-medium w-10">
                                 ${currentIdx}
+                            </td>
+                            <td class="px-3 py-3 text-xs whitespace-nowrap">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-zinc-900 border border-borderDark/80 text-zinc-300 font-medium">
+                                    ${escapeHTML(formatDisplayDate(row.date))}
+                                </span>
+                            </td>
+                            <td class="px-3 py-3 text-xs sm:text-sm min-w-[140px]">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="${isExcluded ? 'line-through text-zinc-400' : 'text-white'} font-medium">${escapeHTML(row.name)}</span>
+                                    ${isIncome ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 font-medium">Duit Masuk</span>` : ''}
+                                    ${isExcluded ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-medium">Tak dikira</span>` : ''}
+                                </div>
+                                ${row.note ? `<div class="text-[11px] text-zinc-400 mt-0.5">${escapeHTML(row.note)}</div>` : ''}
+                            </td>
+                            <td class="px-3 py-3 text-xs sm:text-sm text-right font-semibold whitespace-nowrap ${isExcluded ? 'line-through text-zinc-500' : (isIncome ? 'text-emerald-400' : 'text-amber-400')}">
+                                ${isIncome ? '+' : ''}${formatRM(amt)}
                             </td>
                             <td class="px-3 py-3 text-xs whitespace-nowrap">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-zinc-900 border border-borderDark/80 text-zinc-300 font-medium">
@@ -1041,10 +1072,15 @@
             let totalBudget = 0;
 
             let dailyTotal = 0;
+            let dailyIncomeTotal = 0;
             dailyData.forEach(item => {
                 const amt = Number(item.amount) || 0;
                 if (!item.excludeFromBudget) {
-                    dailyTotal += amt;
+                    if (item.flow === 'income') {
+                        dailyIncomeTotal += amt;
+                    } else {
+                        dailyTotal += amt;
+                    }
                 }
             });
 
@@ -1063,9 +1099,10 @@
 
             // Kemas kini kad Bajet Bersama (Harian & Lain-lain)
             const sharedUsed = dailyTotal + generalExpenseTotal;
-            const sharedBalance = sharedBudget - sharedUsed + generalIncomeReceived;
+            const totalSharedIncome = generalIncomeReceived + dailyIncomeTotal;
+            const sharedBalance = sharedBudget - sharedUsed + totalSharedIncome;
             const isSharedOver = sharedBalance < 0;
-            const sharedEffectiveBudget = sharedBudget + generalIncomeReceived;
+            const sharedEffectiveBudget = sharedBudget + totalSharedIncome;
             const sharedPct = sharedEffectiveBudget > 0 ? Math.min(100, (sharedUsed / sharedEffectiveBudget) * 100) : 0;
 
             const sbTotalEl = document.getElementById('shared-budget-total');
@@ -1192,6 +1229,7 @@
             document.getElementById('daily-modal-title').textContent = 'Tambah Bayaran Harian';
             document.getElementById('edit-daily-id').value = '';
             document.getElementById('daily-date').value = getTodayISO();
+            document.getElementById('daily-flow').value = 'expense';
             document.getElementById('daily-name').value = '';
             document.getElementById('daily-amount').value = '';
             document.getElementById('daily-note').value = '';
@@ -1209,6 +1247,7 @@
             document.getElementById('daily-modal-title').textContent = 'Edit Bayaran Harian';
             document.getElementById('edit-daily-id').value = row.id;
             document.getElementById('daily-date').value = row.date || getTodayISO();
+            document.getElementById('daily-flow').value = row.flow === 'income' ? 'income' : 'expense';
             document.getElementById('daily-name').value = row.name;
             document.getElementById('daily-amount').value = row.amount;
             document.getElementById('daily-note').value = row.note || '';
@@ -1228,6 +1267,7 @@
             e.preventDefault();
             const editId = document.getElementById('edit-daily-id').value;
             const date = document.getElementById('daily-date').value || getTodayISO();
+            const flow = document.getElementById('daily-flow').value || 'expense';
             const name = document.getElementById('daily-name').value.trim();
             const amount = parseFloat(document.getElementById('daily-amount').value) || 0;
             const note = document.getElementById('daily-note').value.trim();
@@ -1236,21 +1276,23 @@
                 const row = dailyData.find(r => r.id === editId);
                 if (row) {
                     row.date = date;
+                    row.flow = flow;
                     row.name = name;
                     row.amount = amount;
                     row.note = note;
-                    showToast('Bayaran harian dikemas kini');
+                    showToast('Rekod harian dikemas kini');
                 }
             } else {
                 dailyData.push({
                     id: generateId('d'),
                     date: date,
+                    flow: flow,
                     name: name,
                     amount: amount,
                     note: note,
                     checked: false
                 });
-                showToast('Bayaran harian ditambah');
+                showToast(flow === 'income' ? 'Duit masuk ditambah ke Baki Bersama' : 'Bayaran harian ditambah');
             }
 
             saveData();
