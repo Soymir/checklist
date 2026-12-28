@@ -1077,7 +1077,7 @@
                     if (item.flow === 'income') {
                         if (item.checked) generalIncomeReceived += amt;
                     } else {
-                        generalExpenseTotal += amt;
+                        if (item.checked) generalExpenseTotal += amt;
                     }
                 });
             });
