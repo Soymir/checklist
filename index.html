@@ -162,6 +162,40 @@
         <!-- Senarai Kad Bulan -->
         <section id="months-container" class="space-y-5"></section>
 
+        <!-- Kad Bajet Bersama (Harian & Lain-lain) -->
+        <section id="shared-budget-card" class="hidden bg-surface border border-borderDark rounded-2xl p-4 sm:p-5 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Bajet Bersama (Harian & Lain-lain)</h2>
+                    <p class="text-[11px] text-zinc-500 mt-0.5">Jumlah bajet dikongsi antara tab Harian dan Lain-lain.</p>
+                </div>
+                <button onclick="openSharedBudgetModal()" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-borderDark text-zinc-200 transition active:scale-95">
+                    Tetapkan Bajet
+                </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                <div class="bg-oled/60 border border-borderDark/70 rounded-xl p-3">
+                    <span class="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Bajet Bersama</span>
+                    <span id="shared-budget-total" class="text-base sm:text-lg font-bold text-white">RM 0.00</span>
+                </div>
+                <div class="bg-oled/60 border border-borderDark/70 rounded-xl p-3">
+                    <span class="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Guna (Harian)</span>
+                    <span id="shared-budget-daily" class="text-base sm:text-lg font-bold text-amber-400">RM 0.00</span>
+                </div>
+                <div class="bg-oled/60 border border-borderDark/70 rounded-xl p-3">
+                    <span class="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Guna (Lain-lain)</span>
+                    <span id="shared-budget-general" class="text-base sm:text-lg font-bold text-amber-400">RM 0.00</span>
+                </div>
+                <div id="shared-balance-box" class="bg-oled/60 border border-borderDark/70 rounded-xl p-3">
+                    <span id="shared-balance-label" class="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Baki Bersama</span>
+                    <span id="shared-budget-balance" class="text-base sm:text-lg font-bold text-emerald-400">RM 0.00</span>
+                </div>
+            </div>
+            <div class="w-full bg-oled h-1.5 rounded-full overflow-hidden mt-3">
+                <div id="shared-budget-progress" class="h-full rounded-full transition-all duration-500 bg-emerald-500" style="width: 0%"></div>
+            </div>
+        </section>
+
         <!-- Senarai Jadual Rutin Harian -->
         <section id="daily-container" class="space-y-5 hidden"></section>
 
@@ -316,24 +350,24 @@
                 <button type="button" onclick="closeGeneralModal()" class="text-zinc-500 hover:text-white p-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
+    <!-- Modal: Tetapkan Bajet Bersama (Harian & Lain-lain) -->
+    <div id="shared-budget-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-surface border border-borderDark rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-white">Tetapkan Bajet Bersama</h3>
+                <button type="button" onclick="closeSharedBudgetModal()" class="text-zinc-500 hover:text-white p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
             </div>
-
-            <form id="general-form" onsubmit="handleGeneralSubmit(event)" class="space-y-4">
-                <input type="hidden" id="edit-general-id">
-
+            <p class="text-xs text-zinc-400 mb-4">Bajet ini akan dikongsi dan ditolak secara automatik oleh rekod dalam tab <strong>Harian</strong> dan <strong>Lain-lain</strong>.</p>
+            <form onsubmit="handleSharedBudgetSubmit(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nama Kategori / Tajuk *</label>
-                    <input type="text" id="general-name" required placeholder="Contoh: Simpanan, Wishlist, Hutang, Bil Tahunan" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Jumlah Bajet Bersama (RM) *</label>
+                    <input type="number" id="shared-budget-input" required step="0.01" min="0" placeholder="Contoh: 500.00" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
                 </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Bajet / Sasaran RM (Pilihan)</label>
-                    <input type="number" id="general-budget" step="0.01" min="0" placeholder="Kosongkan jika tiada had bajet" class="w-full bg-oled border border-borderDark rounded-xl px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition">
-                </div>
-
-                <div class="flex items-center justify-end gap-2.5 pt-2">
-                    <button type="button" onclick="closeGeneralModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition">Batal</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">Simpan</button>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeSharedBudgetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition active:scale-95">Simpan</button>
                 </div>
             </form>
         </div>
@@ -388,12 +422,14 @@
         const STORAGE_KEY = 'checklist_bajet_bulanan_v2';
         const DAILY_STORAGE_KEY = 'checklist_bajet_harian_v1';
         const GENERAL_STORAGE_KEY = 'checklist_bajet_umum_v1';
+        const SHARED_BUDGET_STORAGE_KEY = 'checklist_bajet_bersama_v1';
 
         // State aplikasi
         let currentTab = 'bulanan';
         let monthsData = [];
         let dailyData = [];
         let generalData = [];
+        let sharedBudget = 0;
         let pendingConfirmAction = null;
 
         // Dapatkan tarikh hari ini dalam format YYYY-MM-DD
@@ -429,6 +465,15 @@
         // Muat data dari LocalStorage
         function loadData() {
             try {
+                const savedMonths = localStorage.getItem(STORAGE_KEY);
+                monthsData = savedMonths ? JSON.parse(savedMonths) : [];
+                if (!Array.isArray(monthsData)) monthsData = [];
+            } catch (e) {
+                console.error('Gagal memuat data bulanan:', e);
+                monthsData = [];
+            }
+
+            try {
                 const savedDaily = localStorage.getItem(DAILY_STORAGE_KEY);
                 dailyData = savedDaily ? JSON.parse(savedDaily) : [];
                 if (!Array.isArray(dailyData)) dailyData = [];
@@ -445,6 +490,14 @@
                 console.error('Gagal memuat data umum:', e);
                 generalData = [];
             }
+
+            try {
+                const savedShared = localStorage.getItem(SHARED_BUDGET_STORAGE_KEY);
+                sharedBudget = savedShared ? (parseFloat(savedShared) || 0) : 0;
+            } catch (e) {
+                console.error('Gagal memuat bajet bersama:', e);
+                sharedBudget = 0;
+            }
         }
 
         // Simpan data ke LocalStorage
@@ -453,6 +506,7 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(monthsData));
                 localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(dailyData));
                 localStorage.setItem(GENERAL_STORAGE_KEY, JSON.stringify(generalData));
+                localStorage.setItem(SHARED_BUDGET_STORAGE_KEY, String(sharedBudget));
             } catch (e) {
                 console.error('Gagal menyimpan data:', e);
                 showToast('Gagal menyimpan data di pelayar', true);
@@ -486,6 +540,10 @@
             monthsContainer.classList.toggle('hidden', tab !== 'bulanan');
             dailyContainer.classList.toggle('hidden', tab !== 'harian');
             generalContainer.classList.toggle('hidden', tab !== 'umum');
+            const sharedBudgetCard = document.getElementById('shared-budget-card');
+            if (sharedBudgetCard) {
+                sharedBudgetCard.classList.toggle('hidden', tab === 'bulanan');
+            }
             if (summarySection) {
                 summarySection.classList.toggle('hidden', tab === 'harian');
             }
@@ -951,17 +1009,71 @@
             let totalIncomeReceived = 0;
             let totalBudget = 0;
 
+            let dailyTotal = 0;
+            dailyData.forEach(item => {
+                dailyTotal += Number(item.amount) || 0;
+            });
+
+            let generalExpenseTotal = 0;
+            let generalIncomeReceived = 0;
+            generalData.forEach(group => {
+                (group.items || []).forEach(item => {
+                    const amt = Number(item.amount) || 0;
+                    if (item.flow === 'income') {
+                        if (item.checked) generalIncomeReceived += amt;
+                    } else {
+                        generalExpenseTotal += amt;
+                    }
+                });
+            });
+
+            // Kemas kini kad Bajet Bersama (Harian & Lain-lain)
+            const sharedUsed = dailyTotal + generalExpenseTotal;
+            const sharedBalance = sharedBudget - sharedUsed + generalIncomeReceived;
+            const isSharedOver = sharedBalance < 0;
+            const sharedEffectiveBudget = sharedBudget + generalIncomeReceived;
+            const sharedPct = sharedEffectiveBudget > 0 ? Math.min(100, (sharedUsed / sharedEffectiveBudget) * 100) : 0;
+
+            const sbTotalEl = document.getElementById('shared-budget-total');
+            const sbDailyEl = document.getElementById('shared-budget-daily');
+            const sbGenEl = document.getElementById('shared-budget-general');
+            const sbBalEl = document.getElementById('shared-budget-balance');
+            const sbBalBox = document.getElementById('shared-balance-box');
+            const sbBalLabel = document.getElementById('shared-balance-label');
+            const sbProgress = document.getElementById('shared-budget-progress');
+
+            if (sbTotalEl) sbTotalEl.textContent = formatRM(sharedBudget);
+            if (sbDailyEl) sbDailyEl.textContent = formatRM(dailyTotal);
+            if (sbGenEl) sbGenEl.textContent = formatRM(generalExpenseTotal);
+            if (sbBalEl) {
+                sbBalEl.textContent = formatRM(sharedBalance);
+                sbBalEl.className = `text-base sm:text-lg font-bold ${isSharedOver ? 'text-red-400' : 'text-emerald-400'}`;
+            }
+            if (sbBalBox) {
+                sbBalBox.className = `bg-oled/60 border ${isSharedOver ? 'border-red-500/40 bg-red-500/5' : 'border-borderDark/70'} rounded-xl p-3`;
+            }
+            if (sbBalLabel) {
+                sbBalLabel.textContent = isSharedOver ? 'Lebih Bajet' : 'Baki Bersama';
+                sbBalLabel.className = `block text-[10px] uppercase tracking-wider mb-1 ${isSharedOver ? 'text-red-400' : 'text-zinc-500'}`;
+            }
+            if (sbProgress) {
+                sbProgress.style.width = `${sharedPct}%`;
+                sbProgress.className = `h-full rounded-full transition-all duration-500 ${isSharedOver ? 'bg-red-500' : 'bg-emerald-500'}`;
+            }
+
             if (currentTab === 'harian') {
+                totalItems = dailyTotal;
                 dailyData.forEach(item => {
                     const amt = Number(item.amount) || 0;
-                    totalItems += amt;
                     if (item.checked) totalPaid += amt;
                     else totalUnpaid += amt;
                 });
             } else {
                 const activeList = currentTab === 'bulanan' ? monthsData : generalData;
                 activeList.forEach(group => {
-                    totalBudget += Number(group.budget) || 0;
+                    if (currentTab === 'bulanan') {
+                        totalBudget += Number(group.budget) || 0;
+                    }
                     (group.items || []).forEach(item => {
                         const amt = Number(item.amount) || 0;
                         if (item.flow === 'income') {
@@ -975,7 +1087,9 @@
                 });
             }
 
-            const balance = currentTab === 'harian' ? 0 : (totalBudget - totalItems + totalIncomeReceived);
+            const balance = currentTab === 'bulanan'
+                ? (totalBudget - totalItems + totalIncomeReceived)
+                : sharedBalance;
             document.getElementById('grand-total-items').textContent = formatRM(totalItems);
             document.getElementById('grand-total-paid').textContent = formatRM(totalPaid);
             document.getElementById('grand-total-unpaid').textContent = formatRM(totalUnpaid);
@@ -985,6 +1099,31 @@
             grandBalanceEl.className = balance < 0
                 ? 'text-lg sm:text-xl font-bold text-red-400'
                 : 'text-lg sm:text-xl font-bold text-white';
+        }
+
+        // ================= TINDAKAN BAJET BERSAMA =================
+
+        function openSharedBudgetModal() {
+            document.getElementById('shared-budget-input').value = sharedBudget > 0 ? sharedBudget : '';
+            const modal = document.getElementById('shared-budget-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('shared-budget-input').focus(), 100);
+        }
+
+        function closeSharedBudgetModal() {
+            const modal = document.getElementById('shared-budget-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleSharedBudgetSubmit(e) {
+            e.preventDefault();
+            sharedBudget = parseFloat(document.getElementById('shared-budget-input').value) || 0;
+            saveData();
+            renderApp();
+            closeSharedBudgetModal();
+            showToast('Bajet bersama berjaya dikemas kini');
         }
 
         // ================= TINDAKAN RUTIN HARIAN =================
@@ -1490,6 +1629,7 @@
                     monthsData = [];
                     dailyData = [];
                     generalData = [];
+                    sharedBudget = 0;
                     saveData();
                     renderApp();
                     showToast('Semua data telah dikosongkan');
@@ -1500,11 +1640,12 @@
         function exportData() {
             try {
                 const payload = {
-                    version: 3,
+                    version: 4,
                     exportedAt: new Date().toISOString(),
                     monthsData: monthsData,
                     dailyData: dailyData,
-                    generalData: generalData
+                    generalData: generalData,
+                    sharedBudget: sharedBudget
                 };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
@@ -1543,6 +1684,7 @@
                         monthsData = Array.isArray(imported.monthsData) ? imported.monthsData : [];
                         dailyData = Array.isArray(imported.dailyData) ? imported.dailyData : [];
                         generalData = Array.isArray(imported.generalData) ? imported.generalData : [];
+                        sharedBudget = typeof imported.sharedBudget === 'number' ? imported.sharedBudget : (parseFloat(imported.sharedBudget) || 0);
                         saveData();
                         renderApp();
                         showToast('Semua data berjaya diimport!');
@@ -1601,6 +1743,7 @@
             if (e.target.id === 'general-modal') closeGeneralModal();
             if (e.target.id === 'confirm-modal') closeConfirmModal();
             if (e.target.id === 'partial-modal') closePartialModal();
+            if (e.target.id === 'shared-budget-modal') closeSharedBudgetModal();
         });
 
         document.addEventListener('DOMContentLoaded', () => {
