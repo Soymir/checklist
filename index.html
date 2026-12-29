@@ -1084,10 +1084,22 @@
             generalData.forEach(group => {
                 (group.items || []).forEach(item => {
                     const amt = Number(item.amount) || 0;
+                    const orig = (item.originalAmount !== undefined && item.originalAmount !== null) ? Number(item.originalAmount) : null;
+                    const hasPartial = orig !== null && orig > amt;
+                    const partialPaid = hasPartial ? (orig - amt) : 0;
+
                     if (item.flow === 'income') {
-                        if (item.checked) generalIncomeReceived += amt;
+                        if (item.checked) {
+                            generalIncomeReceived += (orig !== null ? orig : amt);
+                        } else if (hasPartial) {
+                            generalIncomeReceived += partialPaid;
+                        }
                     } else {
-                        if (item.checked) generalExpenseTotal += amt;
+                        if (item.checked) {
+                            generalExpenseTotal += (orig !== null ? orig : amt);
+                        } else if (hasPartial) {
+                            generalExpenseTotal += partialPaid;
+                        }
                     }
                 });
             });
