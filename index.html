@@ -489,19 +489,62 @@
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return structuredClone(defaultState);
-                const parsed = JSON.parse(raw);
-                return {
-                    activeTab: parsed.activeTab || 'combo',
-                    theme: parsed.theme || 'dark',
-                    sharedBudget: Number(parsed.sharedBudget) || 0,
-                    monthly: Array.isArray(parsed.monthly) ? parsed.monthly : [],
-                    daily: Array.isArray(parsed.daily) ? parsed.daily : [],
-                    other: Array.isArray(parsed.other) ? parsed.other : []
-                };
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    const hasData = (parsed.monthly && parsed.monthly.length > 0) ||
+                                    (parsed.daily && parsed.daily.length > 0) ||
+                                    (parsed.other && parsed.other.length > 0) ||
+                                    (Number(parsed.sharedBudget) > 0);
+                    if (hasData) {
+                        return {
+                            activeTab: parsed.activeTab || 'combo',
+                            theme: parsed.theme || 'dark',
+                            sharedBudget: Number(parsed.sharedBudget) || 0,
+                            monthly: Array.isArray(parsed.monthly) ? parsed.monthly : [],
+                            daily: Array.isArray(parsed.daily) ? parsed.daily : [],
+                            other: Array.isArray(parsed.other) ? parsed.other : []
+                        };
+                    }
+                }
+
+                // Auto-pulih: Imbas semua kunci localStorage lama jika kunci baru masih kosong
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key || key === STORAGE_KEY) continue;
+                    try {
+                        const oldRaw = localStorage.getItem(key);
+                        const oldData = JSON.parse(oldRaw);
+                        if (!oldData || typeof oldData !== 'object') continue;
+
+                        const oldMonthly = Array.isArray(oldData.monthly) ? oldData.monthly :
+                                           Array.isArray(oldData.items) ? oldData.items : [];
+                        const oldDaily = Array.isArray(oldData.daily) ? oldData.daily :
+                                         Array.isArray(oldData.dailyItems) ? oldData.dailyItems : [];
+                        const oldOther = Array.isArray(oldData.other) ? oldData.other :
+                                         Array.isArray(oldData.otherItems) ? oldData.otherItems :
+                                         Array.isArray(oldData.general) ? oldData.general : [];
+                        const oldBudget = Number(oldData.sharedBudget ?? oldData.budget ?? 0);
+
+                        if (oldMonthly.length > 0 || oldDaily.length > 0 || oldOther.length > 0 || oldBudget > 0) {
+                            const recovered = {
+                                activeTab: oldData.activeTab || 'combo',
+                                theme: oldData.theme || 'dark',
+                                sharedBudget: oldBudget,
+                                monthly: oldMonthly,
+                                daily: oldDaily,
+                                other: oldOther
+                            };
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(recovered));
+                            return recovered;
+                        }
+                    } catch (_) {
+                        // Abaikan kunci bukan JSON
+                    }
+                }
             } catch (e) {
-                return structuredClone(defaultState);
+                console.error('Ralat loadState:', e);
             }
+            return structuredClone(defaultState);
         }
 
         function saveState() {
