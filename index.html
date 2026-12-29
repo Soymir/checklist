@@ -625,8 +625,8 @@
                             </div>
                             <p class="text-[11px] text-zinc-400 break-all font-mono">${escapeHTML(preview)}</p>
                             <div class="flex justify-end gap-2">
-                                <button onclick="copyRecoveryKey(${JSON.stringify(key)})" class="px-2.5 py-1 rounded-md bg-surfaceLight text-zinc-200 hover:bg-borderDark font-semibold">Salin JSON</button>
-                                <button onclick="restoreFromKey(${JSON.stringify(key)})" class="px-2.5 py-1 rounded-md bg-amber-500 text-oled font-bold hover:bg-amber-400">Cuba Pulih</button>
+                                <button onclick='copyRecoveryKey(${JSON.stringify(key).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded-md bg-surfaceLight text-zinc-200 hover:bg-borderDark font-semibold">Salin JSON</button>
+                                <button onclick='restoreFromKey(${JSON.stringify(key).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded-md bg-amber-500 text-oled font-bold hover:bg-amber-400">Cuba Pulih</button>
                             </div>
                         </div>
                     `;
