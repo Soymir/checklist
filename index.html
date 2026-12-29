@@ -1076,10 +1076,9 @@
                     const isIncome = item.type === 'income';
                     const amt = Number(item.amount) || 0;
                     const signedAmt = isIncome ? -amt : amt;
-                    if (!item.excluded) {
-                        dayTotal += signedAmt;
-                        grandTotal += signedAmt;
-                    }
+                    // Sentiasa kira dalam Jumlah tarikh & Jumlah Keseluruhan (butang mata hanya effect ringkasan atas)
+                    dayTotal += signedAmt;
+                    grandTotal += signedAmt;
 
                     const amtClass = item.excluded
                         ? 'text-zinc-500 line-through'
