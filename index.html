@@ -484,6 +484,7 @@
                 <button onclick="closeModal('recovery-modal')" class="text-zinc-400 hover:text-white text-sm">✕</button>
             </div>
             <p class="text-xs text-zinc-400">Berikut adalah semua kunci simpanan yang ditemui dalam pelayar ini. Tekan <b>Salin JSON</b> atau <b>Guna Data Ini</b> jika jumpa data lama anda.</p>
+            <div id="recovery-status" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
             <div id="recovery-list" class="max-h-64 overflow-y-auto space-y-2 text-xs"></div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('recovery-modal')" class="px-4 py-2 rounded-lg bg-surfaceLight text-zinc-300 text-xs font-semibold">Tutup</button>
@@ -642,24 +643,53 @@
         }
 
         function restoreFromKey(key) {
+            const statusEl = document.getElementById('recovery-status');
+            const showStatus = (msg, isError = false) => {
+                if (!statusEl) return;
+                statusEl.textContent = msg;
+                statusEl.className = isError
+                    ? 'p-2.5 rounded-lg text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                    : 'p-2.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            };
+
             try {
                 const raw = localStorage.getItem(key);
+                if (!raw) {
+                    showStatus('Kunci ini kosong.', true);
+                    return;
+                }
                 const parsed = JSON.parse(raw);
-                if (!parsed || typeof parsed !== 'object') return;
+                if (!parsed || typeof parsed !== 'object') {
+                    showStatus('Format data bukan JSON objek yang sah.', true);
+                    return;
+                }
+
+                const m = Array.isArray(parsed.monthly) ? parsed.monthly : (Array.isArray(parsed.items) ? parsed.items : []);
+                const d = Array.isArray(parsed.daily) ? parsed.daily : (Array.isArray(parsed.dailyItems) ? parsed.dailyItems : []);
+                const o = Array.isArray(parsed.other) ? parsed.other : (Array.isArray(parsed.otherItems) ? parsed.otherItems : (Array.isArray(parsed.general) ? parsed.general : []));
+                const b = Number(parsed.sharedBudget ?? parsed.budget ?? 0);
+
+                if (m.length === 0 && d.length === 0 && o.length === 0 && b === 0) {
+                    showStatus('Data dijumpai, tapi tiada rekod Bulanan/Harian/Lain-lain atau Bajet di dalamnya. Cuba semak kunci lain.', true);
+                    return;
+                }
+
                 state = {
                     activeTab: parsed.activeTab || 'combo',
                     theme: parsed.theme || state.theme || 'dark',
-                    sharedBudget: Number(parsed.sharedBudget ?? parsed.budget ?? 0),
-                    monthly: Array.isArray(parsed.monthly) ? parsed.monthly : (Array.isArray(parsed.items) ? parsed.items : []),
-                    daily: Array.isArray(parsed.daily) ? parsed.daily : (Array.isArray(parsed.dailyItems) ? parsed.dailyItems : []),
-                    other: Array.isArray(parsed.other) ? parsed.other : (Array.isArray(parsed.otherItems) ? parsed.otherItems : (Array.isArray(parsed.general) ? parsed.general : []))
+                    sharedBudget: b,
+                    monthly: m,
+                    daily: d,
+                    other: o
                 };
                 saveState();
-                closeModal('recovery-modal');
                 switchTab(state.activeTab);
                 renderAll();
+                showStatus(`Berjaya pulih! (${m.length} Bulanan, ${d.length} Harian, ${o.length} Lain-lain)`);
+                setTimeout(() => closeModal('recovery-modal'), 900);
             } catch (e) {
                 console.error('Gagal pulih kunci:', key, e);
+                showStatus('Gagal baca kunci ini (bukan format JSON checklist bajet).', true);
             }
         }
 
